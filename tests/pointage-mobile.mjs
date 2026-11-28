@@ -12,7 +12,7 @@ await pg.addInitScript(()=>{
  window.essai={events:[],etat:'vide',version:0,corrections:[],appels:[],recus:{},perdre:false};
  const rep=o=>new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}});
  const pointage=()=>essai.events.length?{employe_id:'E1',jour:'2026-10-12',pointe_etat:essai.etat,pointe_evenements:essai.events,pointe_segments:essai.etat==='vide'||essai.version===1?[]:[[480,600]],pointe_version:essai.version,confirme:essai.etat==='termine',approuve:false,matin_type:'travail',apm_type:'travail'}:null;
- const lire=()=>({ok:true,jour:'2026-10-12',serveur:'2026-10-12T08:01:00Z',aujourdhui:'2026-10-12',pointage:pointage(),evenements:essai.events,etat:essai.etat,version:essai.version,corrections:essai.corrections,incomplets:[]});
+ const lire=()=>({ok:true,jour:'2026-10-12',serveur:'2026-10-12T08:01:00Z',aujourdhui:'2026-10-12',pointage:pointage(),evenements:essai.events,etat:essai.etat,version:essai.version,corrections:[],correction_en_attente:essai.corrections.some(c=>c.etat==='attente'),mes_reactions:essai.corrections.map(c=>({message:c.motif,etat:c.etat,reponse:c.reponse})),incomplets:[]});
  window.fetch=async(u,o)=>{const fn=String(u).split('/rpc/')[1],p=JSON.parse(o?.body||'{}');essai.appels.push({fn,p});
  if(fn==='mes_pointages')return rep({ok:true,employe:emp,pointages:pointage()?[pointage()]:[],aujourdhui:'2026-10-12'});
  if(fn==='messages_lire')return rep({ok:true,messages:[],non_lus:0,fils:[],autres_mois:[]});
@@ -85,11 +85,17 @@ assert.equal(await pg.locator('[data-ajouter-pointe],[data-retirer]').count(),0)
 assert.equal(await pg.locator('.pointe-edition select').first().isDisabled(),true);
 await pg.locator('[data-motif-pointe]').fill('Correction de l’heure de fin');
 await pg.locator('.pointe-edition input').last().fill('10:30:00');await pg.locator('[data-envoyer-correction]').click();
-await pg.waitForFunction(()=>document.querySelector('#pointe-contenu').textContent.includes('Correction en attente'));
+await pg.waitForFunction(()=>document.querySelector('#pointe-contenu').textContent.includes('En attente de réponse'));
 assert.equal(await pg.locator('#pointe-contenu .pointe-correction').count(),0,'historique réservé au back-office');
 assert.equal(await pg.evaluate(()=>essai.appels.find(a=>a.fn==='pointage_corriger').p.p_evenements.at(-1).heure),'10:30:00');
 assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 await pg.screenshot({path:new URL('../work/essais/pointage-mobile-correction.png',import.meta.url).pathname,fullPage:true});
+await pg.evaluate(async()=>{
+ Object.assign(essai.corrections[0],{etat:'refusee',reponse:'Ton retour est compris dans les heures affichées.'});
+ await ouvrirPointe(S.moi.id,S.jourSel);
+});
+assert.match(await pg.locator('#pointe-contenu').innerText(),/Ton retour est compris/);
+assert.equal(await pg.locator('#pointe-contenu .pointe-correction').count(),0);
 const questions=await pg.evaluate(()=>{
  const vide={etat:'vide',evenements:[]},pause={etat:'pause',evenements:[{action:'pause',at:'2026-10-12T13:00:00Z'}]};
  return [
