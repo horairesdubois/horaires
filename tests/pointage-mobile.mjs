@@ -86,6 +86,7 @@ assert.equal(await pg.locator('.pointe-edition select').first().isDisabled(),tru
 await pg.locator('[data-motif-pointe]').fill('Correction de l’heure de fin');
 await pg.locator('.pointe-edition input').last().fill('10:30:00');await pg.locator('[data-envoyer-correction]').click();
 await pg.waitForFunction(()=>document.querySelector('#pointe-contenu').textContent.includes('Correction en attente'));
+assert.equal(await pg.locator('#pointe-contenu .pointe-correction').count(),0,'historique réservé au back-office');
 assert.equal(await pg.evaluate(()=>essai.appels.find(a=>a.fn==='pointage_corriger').p.p_evenements.at(-1).heure),'10:30:00');
 assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 await pg.screenshot({path:new URL('../work/essais/pointage-mobile-correction.png',import.meta.url).pathname,fullPage:true});
