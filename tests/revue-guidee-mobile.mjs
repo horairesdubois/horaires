@@ -109,6 +109,18 @@ try{
  await pg.locator('#voile-jour details[data-revue-manuelle] summary').click();
  await pg.locator('#voile-jour [data-question-jour]').fill('Question ancienne journée');await pg.locator('#voile-jour [data-envoyer-question]').click();
  assert.equal(await pg.evaluate(()=>questions.at(-1).p_jour),'2026-10-02');
+ await pg.evaluate(async()=>{
+  fermerJour();essai.p.jour='2026-10-13';essai.p.pointe_etat='travail';
+  essai.p.pointe_evenements=['debut','pause','reprise'].map((action,i)=>({action,at:'2026-10-13T'+['08:05','12:40','13:00'][i]+':00+02:00'}));
+  await charger();ouvrirJour('E','2026-10-13');
+ });
+ const fin=pg.getByRole('button',{name:'Ajouter l’heure de fin de travail'});
+ await fin.click();await fin.click();
+ assert.equal(await heures.count(),4);
+ await heures.last().fill('17:10');
+ await pg.locator('[data-envoyer-correction]').click();
+ await pg.waitForFunction(()=>document.querySelector('[data-erreur-pointe]')?.textContent.includes('Fin de journée enregistrée à 17:10'));
+ assert.deepEqual(await pg.evaluate(()=>essai.p.pointe_evenements.map(e=>e.action)),['debut','pause','reprise','fin']);
  assert.deepEqual(erreurs,[]);
  console.log('Revue guidée : navigation, brouillons, question sans mutation, protection des corrections, validation totale et partielle, 320–1280 px : OK');
 }finally{await nav.close();}
