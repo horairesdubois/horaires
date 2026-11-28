@@ -4225,6 +4225,17 @@ function peindreDialoguePointe() {
    save.textContent='Enregistrer sans valider';save.classList.add('sec');
    const validation=contenu.querySelector('.revue-validation');
    if(validation)validation.insertBefore(save,validation.querySelector('[data-decider-pointe]'));
+   if(d.jour<S.auj&&['travail','pause'].includes(r.etat)){
+    const fin=document.createElement('button');
+    fin.type='button';fin.className='btn sec';fin.textContent='Ajouter l’heure de fin de travail';
+    editeur.querySelector('[data-ajouter-pointe]').before(fin);
+    fin.onclick=()=>{
+     lireEditionPointe();
+     let indice=d.edition.findIndex(e=>e.action==='fin');
+     if(indice<0){indice=d.edition.length;d.edition.push({action:'fin',heure:''});peindreEditionPointe();}
+     editeur.querySelectorAll('.pointe-edition input')[indice].focus();
+    };
+   }
    const aide=document.createElement('p');aide.className='muet';
    aide.textContent='Modifiez les heures ci-dessous, puis enregistrez vos changements.';
    editeur.prepend(aide);
@@ -4276,7 +4287,8 @@ function revuePointeModifiee(heuresSeulement=false){
  if(pointeDialogue?.donnees&&S.moi?.role==='admin'&&zone.querySelector('[data-editeur-pointe]:not([hidden])')){
   const edition=Array.from(zone.querySelectorAll('.pointe-edition')).map(row=>({action:row.querySelector('select').value,heure:row.querySelector('input').value}));
   const origine=pointeDialogue.donnees.evenements.map(e=>({action:e.action,heure:pointeHeure(e.at,true)}));
-  if(JSON.stringify(edition)!==JSON.stringify(origine))return true;
+  const secondes=h=>h.length===5?h+':00':h;
+  if(edition.length!==origine.length||edition.some((e,i)=>e.action!==origine[i].action||secondes(e.heure)!==secondes(origine[i].heure)))return true;
  }
 
  return !!pointeDialogue&&Array.from(zone.querySelectorAll('[data-revue-initial]')).some(el=>(!heuresSeulement||el.matches('[data-heure-admin],.pointe-edition input,.pointe-edition select,[data-motif-pointe]'))&&el.value!==el.dataset.revueInitial);
@@ -4416,7 +4428,36 @@ async function envoyerPointeAdmin(bouton){
 }
 function lireEditionPointe(){pointeDialogue.edition=Array.from($('pointe-contenu').querySelectorAll('.pointe-edition')).map(row=>({action:row.querySelector('select').value,heure:row.querySelector('input').value}));}
 function peindreEditionPointe(){const d=pointeDialogue,zone=$('pointe-contenu').querySelector('[data-lignes-pointe]');zone.innerHTML=d.edition.map((e,i)=>'<div class="pointe-edition"><select '+(S.moi.role==='admin'?'':'disabled')+' aria-label="Action '+(i+1)+'">'+Object.entries(POINTE_LIB).map(([k,v])=>'<option value="'+k+'" '+(k===e.action?'selected':'')+'>'+v+'</option>').join('')+'</select><input type="time" step="1" aria-label="Heure '+(i+1)+'" value="'+esc(e.heure)+'">'+(S.moi.role==='admin'?'<button data-retirer="'+i+'" aria-label="Retirer le pointage '+(i+1)+'">✕</button>':'')+'</div>').join('');zone.querySelectorAll('[data-retirer]').forEach(b=>b.onclick=()=>{lireEditionPointe();d.edition.splice(Number(b.dataset.retirer),1);peindreEditionPointe();});}
-async function agirDialoguePointe(fn,args){const d=pointeDialogue;if(d.occupe)return;d.occupe=true;const boutons=[...$('pointe-contenu').querySelectorAll('button')].map(b=>[b,b.disabled]);boutons.forEach(([b])=>b.disabled=true);try{const r=await rpc(fn,{p_token:S.token,...args});if(!r.ok)throw new Error(r.erreur);toast('✓ Enregistré');await charger();if(pointeDialogue===d)await ouvrirPointe(d.emp,d.jour,true);}catch(e){if(pointeDialogue===d){$('pointe-contenu').querySelector('[data-erreur-pointe]').textContent=e.message;boutons.forEach(([b,disabled])=>b.disabled=disabled);}}finally{d.occupe=false;}}
+async function agirDialoguePointe(fn,args){
+ const d=pointeDialogue;if(d.occupe)return;
+ const zone=$('pointe-contenu'),statut=zone.querySelector('[data-erreur-pointe]');
+ const boutons=[...zone.querySelectorAll('button,input,select,textarea')].map(b=>[b,b.disabled]);
+ d.occupe=true;boutons.forEach(([b])=>b.disabled=true);
+ let enregistre=false;
+ try{
+  const r=await rpc(fn,{p_token:S.token,...args});
+  if(!r.ok)throw new Error(r.erreur);
+  enregistre=true;
+  const confirmation=fn==='admin_pointage_enregistrer'&&args.p_evenements.at(-1)?.action==='fin'
+   ? '✓ Fin de journée enregistrée à '+args.p_evenements.at(-1).heure.slice(0,5)+'.':'✓ Enregistré';
+  statut.textContent=confirmation;toast(confirmation);
+  await charger();
+  if(pointeDialogue!==d)return;
+  await ouvrirPointe(d.emp,d.jour,true);
+  if(pointeDialogue?.emp===d.emp&&pointeDialogue.jour===d.jour){
+   const retour=zone.querySelector('[data-erreur-pointe]');
+   if(retour){zone.querySelector('.revue-controle').before(retour);retour.textContent=confirmation;}
+  }
+ }catch(e){
+  if(pointeDialogue===d){
+   statut.textContent=(enregistre?'Enregistré. Actualisation impossible : ':'Enregistrement non confirmé : ')+e.message;
+   statut.scrollIntoView({block:'nearest'});
+  }
+ }finally{
+  d.occupe=false;
+  if(pointeDialogue===d)boutons.forEach(([b,disabled])=>b.disabled=disabled);
+ }
+}
 function peindreDemandesPointe(){const zone=$('pointe-demandes-admin'),d=S.pointageDemandes||[];zone.hidden=S.moi.role!=='admin'||S.ongletAdmin!=='equipe'||!d.length;zone.innerHTML=d.length?'<div class="pointe-avertissement"><strong>'+d.length+' correction(s) de pointage à traiter</strong>'+d.map(c=>'<button class="js-lien" data-dem-pointe="'+esc(c.id)+'">'+esc(c.employe)+' · '+esc(c.jour)+' · '+esc(c.motif)+'</button>').join('')+'</div>':'';zone.querySelectorAll('[data-dem-pointe]').forEach(b=>b.onclick=()=>{const c=d.find(x=>x.id===b.dataset.demPointe);ouvrirPointe(c.employe_id,c.jour,true);});}
 function ajouterFeuillePointages(wb,ids,pointages=S.pointages){const lignes=[['Employé','Date','Action','Heure (Europe/Zurich)','Horodatage complet','Version de la journée','État']];for(const p of pointages.filter(p=>ids.includes(p.employe_id)&&p.pointe_evenements)){const emp=S.employes.find(e=>e.id===p.employe_id);for(const e of p.pointe_evenements)lignes.push([nomComplet(emp),p.jour,POINTE_LIB[e.action],pointeHeure(e.at,true),e.at,p.pointe_version,libDecisionHeures(p)]);}if(lignes.length>1){const ws=XLSX.utils.aoa_to_sheet(lignes);ws['!cols']=[26,14,26,28,32,24,38].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,'Détail des pointages');}}
 Object.assign(JR,{
