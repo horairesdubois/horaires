@@ -91,10 +91,10 @@ try{
  await pg.setViewportSize({width:390,height:664});await pg.locator('.pointe-dialogue').evaluate(e=>e.scrollTop=0);await pg.screenshot({path:'work/essais/revue-guidee-mobile.png'});
  await pg.locator('[data-revue-etape="question"]').click();await pg.screenshot({path:'work/essais/revue-question-mobile.png'});
  await pg.locator('[data-revue-etape="controle"]').click();
- await pg.locator('[data-ajouter-pause]').click();
+ await pg.getByRole('button',{name:'+ Ajouter une pause',exact:true}).click();
  const heures=pg.locator('.pointe-edition input');
- await heures.nth(4).fill('10:00:00');
- await heures.nth(5).fill('10:15:00');
+ await heures.nth(3).fill('10:00:00');
+ await heures.nth(4).fill('10:15:00');
  await pg.locator('[data-envoyer-correction]').click();
  await pg.waitForFunction(()=>essai.p.pointe_evenements.length===6);
  assert.deepEqual(await pg.evaluate(()=>essai.p.pointe_evenements.map(e=>e.at.slice(11,16))),['08:00','10:00','10:15','12:00','13:00','18:30']);
@@ -114,9 +114,10 @@ try{
   essai.p.pointe_evenements=['debut','pause','reprise'].map((action,i)=>({action,at:'2026-10-13T'+['08:05','12:40','13:00'][i]+':00+02:00'}));
   await charger();ouvrirJour('E','2026-10-13');
  });
- const fin=pg.getByRole('button',{name:'Ajouter l’heure de fin de travail'});
- await fin.click();await fin.click();
+ const fin=pg.getByRole('button',{name:'+ Ajouter un pointage',exact:true});
+ await fin.click();await pg.getByRole('button',{name:'Compléter l’heure du pointage'}).click();
  assert.equal(await heures.count(),4);
+ assert.equal(await pg.locator('.pointe-edition select').last().inputValue(),'fin');
  await heures.last().fill('17:10');
  await pg.locator('[data-envoyer-correction]').click();
  await pg.waitForFunction(()=>document.querySelector('[data-erreur-pointe]')?.textContent.includes('Fin de journée enregistrée à 17:10'));

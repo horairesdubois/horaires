@@ -4188,7 +4188,7 @@ function peindreDialoguePointe() {
   (admin||saisie?[]:r.evenements).map(e=>'<div class="pointe-ligne"><span>'+esc(POINTE_LIB[e.action])+'</span><strong>'+pointeHeure(e.at,true)+'</strong></div>').join('')+
   reactionsEmploye(r)+(!admin&&!estCompta()&&attente&&!r.mes_reactions?.length?'<p>Correction en attente de validation.</p>':'')+
   (admin?r.corrections:[]).map(c=>'<div class="pointe-correction"><strong>Correction '+esc(c.auteur===S.moi.id&&admin&&c.etat==='acceptee'?'enregistrée':{attente:'en attente',acceptee:'acceptée',refusee:'refusée'}[c.etat])+'</strong><p>'+esc(c.motif)+'</p><pre>Avant : '+esc(pointeTexteEvents(c.avant))+'\nDemandé : '+esc(pointeTexteEvents(c.proposition))+'</pre>'+(c.reponse?'<p>Réponse : '+esc(c.reponse)+'</p>':'')+(admin&&c.etat==='attente'?'<label>Réponse à l’employé (envoyée en acceptant ou refusant)<input data-reponse="'+c.id+'" maxlength="500"></label><div class="pointe-actions"><button class="btn" data-accepter="'+c.id+'">Accepter la correction</button><button class="btn sec" data-refuser="'+c.id+'">Refuser</button></div>':'')+'</div>').join('')+
-  (!estCompta() && (admin || (!attente && r.etat==='termine'))?'<button class="btn sec" data-editer-pointe>'+ (admin?'Modifier les heures':'Demander une correction')+'</button><div data-editeur-pointe hidden>'+ (admin?'':'<p class="pointe-avertissement">Toute correction doit être justifiée et validée par le responsable. Les heures originales sont conservées.</p>')+'<div data-lignes-pointe></div>'+(admin?'<button class="js-lien" data-ajouter-pointe>+ Ajouter un pointage</button><button type="button" class="js-lien" data-ajouter-pause>+ Ajouter une pause</button>':'')+'<label>'+ (admin?'Note interne (facultative)':'Motif de la correction')+'<textarea data-motif-pointe maxlength="'+(admin?486:500)+'"></textarea></label><button class="btn large" data-envoyer-correction>'+ (admin?'Enregistrer les heures':'Demander la correction')+'</button></div>':'')+
+  (!estCompta() && (admin || (!attente && r.etat==='termine'))?'<button class="btn sec" data-editer-pointe>'+ (admin?'Modifier les heures':'Demander une correction')+'</button><div data-editeur-pointe hidden>'+ (admin?'':'<p class="pointe-avertissement">Toute correction doit être justifiée et validée par le responsable. Les heures originales sont conservées.</p>')+'<div data-lignes-pointe></div>'+(admin?'<button type="button" class="js-lien" data-ajouter-pointe>+ Ajouter un pointage</button>':'')+'<label>'+ (admin?'Note interne (facultative)':'Motif de la correction')+'<textarea data-motif-pointe maxlength="'+(admin?486:500)+'"></textarea></label><button class="btn large" data-envoyer-correction>'+ (admin?'Enregistrer les heures':'Demander la correction')+'</button></div>':'')+
   (!admin&&!estCompta()?'<p class="pointe-avertissement">Les pointages doivent être effectués au moment exact. Pour un pointage manquant, adressez une demande au responsable.</p><button class="btn sec" data-demande-responsable>Faire une demande</button>':'')+
   (admin&&p&&r.etat==='termine'&&!attente?htmlDecisionPointe(p):'')+'<p role="status" data-erreur-pointe></p>';
  const contenu=$('pointe-contenu');
@@ -4198,14 +4198,25 @@ function peindreDialoguePointe() {
  }
  contenu.querySelector('[data-demande-responsable]')?.addEventListener('click',()=>ouvrirDemandePointe(d.jour));
  contenu.querySelector('[data-editer-pointe]')?.addEventListener('click',()=>{contenu.querySelector('[data-editeur-pointe]').hidden=false;peindreEditionPointe();});
- contenu.querySelector('[data-ajouter-pointe]')?.addEventListener('click',()=>{lireEditionPointe();d.edition.push({action:d.edition.length?'fin':'debut',heure:''});peindreEditionPointe();});
- contenu.querySelector('[data-ajouter-pause]')?.addEventListener('click',()=>{
-  lireEditionPointe();
-  const indice=d.edition.length;
-  d.edition.push({action:'pause',heure:''},{action:'reprise',heure:''});
-  peindreEditionPointe();
-  contenu.querySelectorAll('.pointe-edition input')[indice].focus();
- });
+ const ajouter=contenu.querySelector('[data-ajouter-pointe]');
+ if(ajouter){
+  const lignes=contenu.querySelector('[data-lignes-pointe]');
+  const actualiserAjout=()=>{
+   lireEditionPointe();
+   ajouter.textContent=prochainAjoutPointe(d.edition).libelle;
+  };
+  lignes.addEventListener('change',actualiserAjout);
+  lignes.addEventListener('input',actualiserAjout);
+  ajouter.onclick=()=>{
+   lireEditionPointe();
+   const ajout=prochainAjoutPointe(d.edition);
+   if(ajout.actions.length){
+    d.edition.splice(ajout.indice,0,...ajout.actions.map(action=>({action,heure:''})));
+    peindreEditionPointe();
+   }
+   lignes.querySelectorAll('input')[ajout.indice].focus();
+  };
+ }
  contenu.querySelector('[data-envoyer-correction]')?.addEventListener('click',async()=>{
   lireEditionPointe();const note=contenu.querySelector('[data-motif-pointe]').value.trim(),motif=admin?(note?'Back-office : '+note:'Modification directe par le back-office'):note;
   if((!admin&&motif.length<5)||!d.edition.length||d.edition.some(e=>!e.heure)){contenu.querySelector('[data-erreur-pointe]').textContent=admin?'Complétez les heures.':'Complétez les heures et le motif (5 caractères minimum).';return;}
@@ -4234,17 +4245,6 @@ function peindreDialoguePointe() {
    save.textContent='Enregistrer sans valider';save.classList.add('sec');
    const validation=contenu.querySelector('.revue-validation');
    if(validation)validation.insertBefore(save,validation.querySelector('[data-decider-pointe]'));
-   if(d.jour<S.auj&&['travail','pause'].includes(r.etat)){
-    const fin=document.createElement('button');
-    fin.type='button';fin.className='btn sec';fin.textContent='Ajouter l’heure de fin de travail';
-    editeur.querySelector('[data-ajouter-pointe]').before(fin);
-    fin.onclick=()=>{
-     lireEditionPointe();
-     let indice=d.edition.findIndex(e=>e.action==='fin');
-     if(indice<0){indice=d.edition.length;d.edition.push({action:'fin',heure:''});peindreEditionPointe();}
-     editeur.querySelectorAll('.pointe-edition input')[indice].focus();
-    };
-   }
    const aide=document.createElement('p');aide.className='muet';
    aide.textContent='Modifiez les heures ci-dessous, puis enregistrez vos changements.';
    editeur.prepend(aide);
@@ -4436,7 +4436,23 @@ async function envoyerPointeAdmin(bouton){
  }finally{d.occupe=false;}
 }
 function lireEditionPointe(){pointeDialogue.edition=Array.from($('pointe-contenu').querySelectorAll('.pointe-edition')).map(row=>({action:row.querySelector('select').value,heure:row.querySelector('input').value}));}
-function peindreEditionPointe(){const d=pointeDialogue,zone=$('pointe-contenu').querySelector('[data-lignes-pointe]');zone.innerHTML=d.edition.map((e,i)=>'<div class="pointe-edition"><select '+(S.moi.role==='admin'?'':'disabled')+' aria-label="Action '+(i+1)+'">'+Object.entries(POINTE_LIB).map(([k,v])=>'<option value="'+k+'" '+(k===e.action?'selected':'')+'>'+v+'</option>').join('')+'</select><input type="time" step="1" aria-label="Heure '+(i+1)+'" value="'+esc(e.heure)+'">'+(S.moi.role==='admin'?'<button data-retirer="'+i+'" aria-label="Retirer le pointage '+(i+1)+'">✕</button>':'')+'</div>').join('');zone.querySelectorAll('[data-retirer]').forEach(b=>b.onclick=()=>{lireEditionPointe();d.edition.splice(Number(b.dataset.retirer),1);peindreEditionPointe();});}
+function prochainAjoutPointe(edition){
+ const heureManquante=edition.findIndex(e=>!e.heure);
+ if(heureManquante>=0)return {indice:heureManquante,actions:[],libelle:'Compléter l’heure du pointage'};
+ const chronologie=[...edition].sort((a,b)=>a.heure.localeCompare(b.heure));
+ const dernier=chronologie.at(-1);
+ if(dernier?.action==='fin'){
+  const indice=edition.indexOf(dernier);
+  if(chronologie.at(-2)?.action==='pause')return {indice,actions:['reprise'],libelle:'+ Ajouter la reprise manquante'};
+  return {indice,actions:['pause','reprise'],libelle:'+ Ajouter une pause'};
+ }
+ const action={debut:'pause',pause:'reprise',reprise:'fin'}[dernier?.action]||'debut';
+ return {indice:edition.length,actions:[action],libelle:'+ Ajouter un pointage'};
+}
+function peindreEditionPointe(){const d=pointeDialogue,zone=$('pointe-contenu').querySelector('[data-lignes-pointe]');zone.innerHTML=d.edition.map((e,i)=>'<div class="pointe-edition"><select '+(S.moi.role==='admin'?'':'disabled')+' aria-label="Action '+(i+1)+'">'+Object.entries(POINTE_LIB).map(([k,v])=>'<option value="'+k+'" '+(k===e.action?'selected':'')+'>'+v+'</option>').join('')+'</select><input type="time" step="1" aria-label="Heure '+(i+1)+'" value="'+esc(e.heure)+'">'+(S.moi.role==='admin'?'<button data-retirer="'+i+'" aria-label="Retirer le pointage '+(i+1)+'">✕</button>':'')+'</div>').join('');zone.querySelectorAll('[data-retirer]').forEach(b=>b.onclick=()=>{lireEditionPointe();d.edition.splice(Number(b.dataset.retirer),1);peindreEditionPointe();});
+ const ajouter=zone.parentElement.querySelector('[data-ajouter-pointe]');
+ if(ajouter)ajouter.textContent=prochainAjoutPointe(d.edition).libelle;
+}
 async function agirDialoguePointe(fn,args){
  const d=pointeDialogue;if(d.occupe)return;
  const zone=$('pointe-contenu'),statut=zone.querySelector('[data-erreur-pointe]');
