@@ -25,7 +25,13 @@ try{
  }
  return rep({ok:true,lignes:[],acteurs:[],retards:[]});};
  });
- const ajouter=async(action,heure)=>{await pg.locator('[data-ajouter-pointe]').click();const row=pg.locator('.pointe-edition').last();await row.locator('select').selectOption(action);await row.locator('input').fill(heure);};
+ const ajouter=async(action,heure,choix)=>{
+  await pg.getByRole('button',{name:'+ Ajouter un pointage',exact:true}).click();
+  const ligne=pg.locator('.pointe-edition').last();
+  assert.equal(await ligne.locator('select').inputValue(),action);
+  if(choix)await ligne.locator('select').selectOption(choix);
+  await ligne.locator('input').fill(heure);
+ };
  const sauver=async(version)=>{await pg.locator('[data-envoyer-correction]').click();await pg.waitForFunction(v=>pointeDialogue?.donnees?.version===v,version);};
  await pg.goto(new URL('../app/index.html',import.meta.url).href);await pg.waitForSelector('#v-admin:not([hidden])');
  await pg.evaluate(async()=>{await charger();ouvrirJour('E','2026-10-14');});await pg.waitForSelector('[data-editeur-pointe]');
@@ -42,8 +48,13 @@ try{
  assert.equal(await pg.locator('.pointe-edition input').first().inputValue(),'08:30:00');
  assert.equal(await pg.evaluate(()=>essai.p.pointe_version),3);
  await pg.evaluate(()=>essai.conflit=false);await sauver(4);
- await pg.locator('[data-retirer]').nth(3).click();await ajouter('pause','15:00:00');await ajouter('reprise','15:15:00');await ajouter('fin','17:30:00');await sauver(5);
+ await pg.locator('[data-retirer]').nth(3).click();await ajouter('fin','15:00:00','pause');await ajouter('reprise','15:15:00');await ajouter('fin','17:30:00');await sauver(5);
  assert.equal(await pg.locator('.pointe-edition').count(),6,'plusieurs pauses dans le même éditeur');
+ await pg.locator('[data-retirer]').nth(4).click();
+ await pg.getByRole('button',{name:'+ Ajouter la reprise manquante',exact:true}).click();
+ assert.equal(await pg.locator('.pointe-edition select').nth(4).inputValue(),'reprise');
+ await pg.locator('.pointe-edition input').nth(4).fill('15:20:00');await sauver(6);
+ assert.deepEqual(await pg.evaluate(()=>essai.p.pointe_evenements.map(e=>e.action)),['debut','pause','reprise','pause','reprise','fin']);
  for(const width of [320,390,1280]){await pg.setViewportSize({width,height:664});assert.equal(await pg.locator('.pointe-dialogue').evaluate(e=>e.scrollWidth<=e.clientWidth),true);}
  await pg.evaluate(()=>{S.moi.role='compta';peindreDialoguePointe();});assert.equal(await pg.locator('[data-editeur-pointe]').count(),0);
  assert.deepEqual(erreurs,[]);console.log('Éditeur unique : création, corrections groupées, plusieurs pauses, conflit, réessai idempotent, accès compta et mobile : OK');

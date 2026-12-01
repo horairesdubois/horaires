@@ -35,6 +35,8 @@ try{
  assert.ok(!(await pg.locator('#pointe-contenu').innerText()).includes('Demander une correction'));
  if(await pg.locator('.revue-avance').count())await pg.locator('.revue-avance summary').click();
  await pg.locator('[data-ajouter-pointe]').click();
+ assert.equal(await pg.locator('.pointe-edition select').nth(1).inputValue(),'pause');
+ await pg.locator('.pointe-edition select').nth(1).selectOption('fin');
  await pg.locator('.pointe-edition input').nth(1).fill('16:30:00');
  await pg.locator('[data-envoyer-correction]').click();await pg.waitForSelector('[data-decider-pointe]');
  assert.equal(await pg.evaluate(()=>essai.appels.filter(x=>x.fn==='admin_pointage_enregistrer').length),1);
