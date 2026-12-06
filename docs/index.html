@@ -1717,7 +1717,7 @@ function renderEmp() {
   // L'ancien bouton d'accordéon est désormais l'entrée permanente du mois.
   $('tout-mois-lib').textContent = 'Mon mois';
   $('emp-decisions-mois').innerHTML = bilanDecisionHeures(S.pointages);
-  $('emp-mois-total').textContent = fmtMin(S.pointages.reduce((total, p) => total + jourMin(p), 0));
+  $('emp-mois-total').textContent = fmtMin(S.pointages.filter(p => p.approuve).reduce((total, p) => total + jourMin(p), 0));
   $('emp-mois-a-confirmer').textContent = String(S.pointages.filter(p => !p.pointe_etat && !p.confirme && !p.approuve).length);
   if (S.vueEmp === 'questions') { S.qOuvert = true; renderMsgEmp(); }
 }
@@ -1760,6 +1760,7 @@ function empChangerVue(vue) {
 /* L'état d'une journée en un mot. La bande et la carte disent tous deux la même
    chose : sans cela, un point de couleur reste une devinette. */
 function etatJour(p, iso, js, auj) {
+  if(p && !p.approuve)return 'confirme';
   if(p?.pointe_attente)return 'correction';
   if(p?.pointe_etat==='travail')return 'en_cours';
   if(p?.pointe_etat==='pause')return 'pause';
@@ -1787,7 +1788,7 @@ const ETAT_LIB = {
   en_cours:['Pointage en cours','attente'], pause:['En pause','attente'], correction:['Correction en attente','attente'],
   partiel: ['Approuvée avec heures refusées', 'ok'],
   valide:   ['Approuvée', 'ok'],
-  confirme: ['En attente d’approbation', 'attente'],
+  confirme: ['En attente', 'attente'],
   attente:  ['À confirmer', 'vide'],
   manquant: ['À saisir', 'vide'],
   aujourdhui: ['À saisir', 'vide'],
@@ -1835,12 +1836,12 @@ function renderJourSel(map, auj) {
   const p = map[iso] || null;
   const e = etatJour(p, iso, js, auj);
   const propose = !p && !ferieGE(iso) && js !== 0 && js !== 6;
-  const horaire = p || (propose ? {
+  const horaire = (p?.approuve ? p : null) || (propose ? {
     matin_type: 'travail', matin_debut: S.moi.matin_debut_def || '08:00', matin_fin: S.moi.matin_fin_def || '12:00',
     apm_type: 'travail', apm_debut: S.moi.apm_debut_def || '13:00', apm_fin: S.moi.apm_fin_def || '17:00'
   } : null);
   const min = jourMin(horaire);
-  const sup = p ? heuresSupJour(p, iso, js) : 0;
+  const sup = p?.approuve ? heuresSupJour(p, iso, js) : 0;
   const [lib, ton] = ETAT_LIB[e];
   $('js-date').textContent = iso === auj ? 'Ma journée' : empDateLongue(iso);
   $('js-etat').textContent = p && p.approuve ? libDecisionHeures(p) : lib;
@@ -1856,6 +1857,10 @@ function renderJourSel(map, auj) {
     demi('Après-midi', horaire && horaire.apm_type, horaire && horaire.apm_debut, horaire && horaire.apm_fin);
 
   $('js-heures').insertAdjacentHTML('beforeend', htmlDecisionHeures(p));
+  const enAttente = p && !p.approuve;
+  for (const id of ['js-heures', 'js-total-precision', 'btn-modifier-jour', 'js-parcours']) {
+    $(id).hidden = !!enAttente;
+  }
   const btn = $('btn-pointer');
   btn.hidden = !['attente', 'manquant', 'aujourdhui'].includes(e);
   btn.disabled = false;
@@ -1894,14 +1899,14 @@ function renderDerniers(jours, map, auj) {
   $('derniers-liste').innerHTML = recents.map(j => {
     const p = map[j.iso];
     const e = etatJour(p, j.iso, j.js, auj);
-    const min = jourMin(p);
-    const sup = heuresSupJour(p, j.iso, j.js);
+    const min = p?.approuve ? jourMin(p) : 0;
+    const sup = p?.approuve ? heuresSupJour(p, j.iso, j.js) : 0;
     return '<button class="dj' + (p ? '' : ' rien') + '" data-dj="' + j.iso + '">' +
       '<i class="pt ' + (MARQUE[e] || '') + '"></i>' +
       '<span class="d">' + JS_COURT[j.js] + ' ' + j.num + '</span>' +
       // L'amplitude de la journée plutôt que les deux demi-journées : la ligne
       // ne se coupe pas, et c'est l'information qu'on cherche d'un coup d'œil.
-      '<span class="h">' + (p ? amplitude(p) : '—') + '<span class="statut-texte ' + ETAT_LIB[e][1] + '">' + ETAT_LIB[e][0] + '</span></span>' +
+      '<span class="h">' + (p?.approuve ? amplitude(p) : '') + '<span class="statut-texte ' + ETAT_LIB[e][1] + '">' + ETAT_LIB[e][0] + '</span></span>' +
       '<span class="t">' + (min ? fmtMin(min) : '') +
         (sup ? '<span class="sup">+' + fmtMin(sup) + '</span>' : '') + '</span>' +
       '<span class="fl">›</span></button>';
@@ -1916,23 +1921,18 @@ function renderResumeMois(jours, map, auj, moisCourant) {
   let supMois = 0;
   for (const p of S.pointages) {
     const [aS, mS, dS] = p.jour.split('-').map(Number);
-    supMois += heuresSupJour(p, p.jour, new Date(aS, mS - 1, dS).getDay());
+    if (p.approuve) supMois += heuresSupJour(p, p.jour, new Date(aS, mS - 1, dS).getDay());
   }
   const incomplets=jours.filter(j=>map[j.iso]?.pointe_etat && map[j.iso].pointe_etat!=='termine').length;
-  const aConfirmer = jours.filter(j => {
-    const p = map[j.iso];
-    return p && !p.pointe_etat && !p.confirme && !p.approuve;
-  }).length;
   const aApprouver = jours.filter(j => {
     const p = map[j.iso];
-    return p && p.confirme && !p.approuve;
+    return p && !p.approuve;
   }).length;
   const approuves = jours.filter(j => map[j.iso] && map[j.iso].approuve).length;
   // Les deux compteurs restent visibles ensemble, même s'il manque une saisie.
   $('emp-etat').innerHTML = '<span class="rappel ok">' + approuves + ' journée' + (approuves > 1 ? 's' : '') + ' approuvée' + (approuves > 1 ? 's' : '') + '</span>' +
     '<span class="rappel att">' + aApprouver + ' en attente d’approbation</span>' +
     (incomplets?'<span class="rappel att">'+incomplets+' pointage(s) à terminer</span>':'')+
-    (aConfirmer ? '<span class="rappel att">' + aConfirmer + ' à confirmer</span>' : '') +
     (manq ? '<span class="rappel att">' + manq + ' à saisir</span>' : '');
 
   let chips = '';
@@ -1960,27 +1960,29 @@ function renderListeMois(jours, map, auj) {
   const ligneJour = j => {
     const p = map[j.iso];
     const we = j.js === 0 || j.js === 6;
-    const min = jourMin(p);
+    const min = p?.approuve ? jourMin(p) : 0;
     const fer = ferieGE(j.iso);
     const e = etatJour(p, j.iso, j.js, auj);
     return '<button class="jour-ligne ' + (we ? 'we' : '') + (j.iso === auj ? ' auj' : '') +
       (e === 'manquant' ? ' manque' : '') + '" data-jour="' + j.iso + '">' +
       '<div class="date"><div class="js">' + JS_COURT[j.js] + '</div><div class="num">' + j.num + '</div></div>' +
       '<div class="contenu"><div class="heures-txt">' +
-        (p ? heuresTexte(p) : (fer ? badgeFerie(fer) : '<span class="vide">—</span>')) + '</div>' +
-      (p && p.remarque ? '<div class="rem">' + esc(p.remarque) + '</div>' : '') + htmlDecisionHeures(p) +
+        (p?.approuve ? heuresTexte(p) : (p ? '' : fer ? badgeFerie(fer) : '<span class="vide">—</span>')) + '</div>' +
+      (p?.approuve && p.remarque ? '<div class="rem">' + esc(p.remarque) + '</div>' : '') + htmlDecisionHeures(p) +
       '<span class="statut-texte ' + ETAT_LIB[e][1] + '">' + ETAT_LIB[e][0] + '</span>' +
       '</div>' +
       '<div class="tot">' + (p && p.approuve ? '<span class="okv">✓</span> ' : '') + (min ? fmtMin(min) : '') +
-      (heuresSupJour(p, j.iso, j.js) ? ' <span class="delta-sup">+' + fmtMin(heuresSupJour(p, j.iso, j.js)) + '</span>' : '') +
+      (p?.approuve && heuresSupJour(p, j.iso, j.js) ? ' <span class="delta-sup">+' + fmtMin(heuresSupJour(p, j.iso, j.js)) + '</span>' : '') +
       '</div></button>';
   };
   let html = '', sMin = 0, sSup = 0, sDebut = null;
   for (const j of jours) {
     const p = map[j.iso];
     if (sDebut === null) sDebut = j.num;
-    sMin += jourMin(p);
-    sSup += heuresSupJour(p, j.iso, j.js);
+    if (p?.approuve) {
+      sMin += jourMin(p);
+      sSup += heuresSupJour(p, j.iso, j.js);
+    }
     html += ligneJour(j);
     if (j.js === 0 || j === jours[jours.length - 1]) {
       if (sMin > 0) {
@@ -2398,6 +2400,7 @@ function majAlerteSup() {
 }
 function ouvrirJour(empId, jour, absence=false) {
   let p = (ptgMap()[empId] || {})[jour] || null;
+  if (S.moi.role === 'employe' && p && !p.approuve) { ouvrirPointe(empId, jour); return; }
   const cibleGuide=S.employes.find(e=>e.id===empId);
   if(S.moi.role==='admin'&&!absence&&cibleGuide?.pointage_actif&&jour>='2026-10-12'&&jour<=S.auj&&(!p||p.pointe_evenements)){ouvrirPointe(empId,jour,true);return;}
   if ((p && p.pointe_evenements && S.moi.role!=='admin') || (!absence && !p && S.moi.pointage_actif && S.moi.role==='employe' && jour>='2026-10-12' && jour<=S.auj)) { ouvrirPointe(empId,jour); return; }
@@ -4063,19 +4066,25 @@ function peindrePointe() {
   if(!r||POINTE.jour!==jour){carte.textContent='Chargement du pointage…';chargerPointe();return;}
   const p=r.pointage,manuel=p&&!p.pointe_evenements,auj=jour===r.aujourdhui,dernier=r.evenements.at(-1);
   const action={vide:'debut',travail:'pause',pause:'reprise'}[r.etat];
+  if(p && !p.approuve && !(auj && ['travail','pause'].includes(r.etat))){
+    carte.innerHTML='<h2>'+esc(auj?'Aujourd’hui':empDateLongue(jour))+'</h2><p>En attente</p>';
+    return;
+  }
+  const visible=!!p?.approuve;
   const lib={debut:'Commencer ma journée',pause:'Prendre une pause',reprise:'Reprendre le travail'};
   const etat={vide:'Pas encore commencé',travail:'Au travail',pause:'En pause',termine:'Journée terminée'}[r.etat];
   const attente=r.correction_en_attente||r.corrections.some(c=>c.etat==='attente');
   carte.innerHTML='<h2>'+esc(auj?'Aujourd’hui':empDateLongue(jour))+'</h2>'+
    (p&&libAbsence(p)?'<p class="pointe-avertissement">Absence : '+esc(libAbsence(p))+'</p>':'')+
    (manuel?'<div class="pointe-avertissement">Cette journée est déjà saisie manuellement. Elle reste inchangée. Utilisez le pointage dès la prochaine journée vide.</div>':
-    '<div class="pointe-panel"><div class="pointe-etat">'+esc(etat)+(dernier?' · '+pointeHeure(dernier.at):'')+'</div><div class="pointe-total" data-pointe-total>'+fmtMin(pointeTotalEnCours(r))+'</div><div class="muet">'+(r.etat==='termine'?'travail enregistré':'travail comptabilisé · total provisoire')+'</div>'+
+    '<div class="pointe-panel"><div class="pointe-etat">'+esc(etat)+(visible&&dernier?' · '+pointeHeure(dernier.at):'')+'</div>'+
+    (visible?'<div class="pointe-total" data-pointe-total>'+fmtMin(pointeTotalEnCours(r))+'</div>':'')+
     (auj&&action?'<div class="pointe-boutons"><button class="pointe-rond" data-pointe-action="'+action+'" '+(POINTE.occupe||POINTE.requete?'disabled':'')+'>'+icone(action==='pause'?'pause':'play')+'<span>'+esc(POINTE.occupe?'Enregistrement…':lib[action])+'</span></button>'+(['travail','pause'].includes(r.etat)?'<button class="pointe-rond" data-pointe-fin '+(POINTE.occupe||POINTE.requete?'disabled':'')+'>'+icone('stop')+'<span>Terminer ma journée</span></button>':'')+'</div>':'')+
-    '<div class="pointe-recu" role="status">'+(dernier?'✓ '+esc(POINTE_LIB[dernier.action])+' enregistré à '+pointeHeure(dernier.at,true):'Connexion requise · attendez le ✓')+'</div></div>')+
+    '<div class="pointe-recu" role="status">'+(dernier?'✓ '+esc(POINTE_LIB[dernier.action])+' enregistré'+(visible?' à '+pointeHeure(dernier.at,true):''):'Connexion requise · attendez le ✓')+'</div></div>')+
    (POINTE.erreur?'<div class="pointe-avertissement" role="alert">'+esc(POINTE.erreur)+'</div>':'')+
    (POINTE.requete?'<button class="btn large" data-pointe-reessayer '+(POINTE.occupe?'disabled':'')+'>Vérifier / réessayer le pointage</button>':'')+
    (r.incomplets.length?'<div class="pointe-avertissement">Journée(s) à terminer : '+r.incomplets.map(j=>'<button class="js-lien" data-incomplet="'+j+'">'+esc(j.split('-').reverse().join('.'))+'</button>').join('')+'</div>':'')+
-   (!manuel&&r.evenements.length?'<h3 style="font-size:15px;margin-top:16px">Mes pointages</h3>'+r.evenements.map(e=>'<div class="pointe-ligne"><span>'+esc(POINTE_LIB[e.action])+'</span><strong>'+pointeHeure(e.at)+'</strong></div>').join(''):'')+
+   (visible&&!manuel&&r.evenements.length?'<h3 style="font-size:15px;margin-top:16px">Mes pointages</h3>'+r.evenements.map(e=>'<div class="pointe-ligne"><span>'+esc(POINTE_LIB[e.action])+'</span><strong>'+pointeHeure(e.at)+'</strong></div>').join(''):'')+
    (p&&r.etat==='termine'?'<p>'+ (p.approuve?'✓ Journée validée':'Journée en attente de validation')+'</p>':'')+
    reactionsEmploye(r)+(attente&&!r.mes_reactions?.length?'<div class="pointe-avertissement">Correction en attente du back-office</div>':'')+
    '<div class="pointe-actions"><button class="js-lien" data-pointe-detail>'+ (manuel?'Voir ma feuille de temps':'Mes pointages / Corriger')+'</button><button class="js-lien" data-pointe-demande>Faire une demande</button>'+(!p?'<button class="js-lien" data-pointe-absence>Signaler une absence</button>':'')+'</div><details class="pointe-absent"><summary>Ajouter l’app à mon téléphone</summary><p style="margin-top:8px">iPhone : ouvrez votre lien dans Safari, puis Partager → Sur l’écran d’accueil. Android : ouvrez-le dans Chrome, puis ⋮ → Ajouter à l’écran d’accueil / Installer. Utilisez votre accès habituel si une connexion est demandée.</p></details>';
@@ -4181,6 +4190,7 @@ function reactionsEmploye(r){
 }
 function peindreDialoguePointe() {
  const d=pointeDialogue,r=d.donnees,p=r.pointage,admin=S.moi.role==='admin',attente=r.correction_en_attente||r.corrections.some(c=>c.etat==='attente');
+ if(S.moi.role==='employe'&&p&&!p.approuve){$('pointe-contenu').textContent='En attente';return;}
  const cible=S.employes.find(e=>e.id===d.emp);
  // Un seul éditeur pour le back-office, y compris les journées en cours.
  const saisie=false;
