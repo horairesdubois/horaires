@@ -942,6 +942,167 @@ html{scrollbar-gutter:stable}
  #derniers-liste .encours{font-size:11px;padding-inline:5px}
 }
 
+/* Bureau : navigation et calendrier communs à toute l’équipe. */
+#v-admin{--encre:#0b2854;--azur:#1854bd;--fond:#f5f7fb;--ligne:#dfe6f0;--gris:#566981;background:var(--fond);font-variant-numeric:tabular-nums}
+#v-admin .ton-0{--accent:#2463cc;--pale:#e7efff}
+#v-admin .ton-1{--accent:#087e79;--pale:#e0f5f1}
+#v-admin .ton-2{--accent:#7056bf;--pale:#f0ebff}
+#v-admin .ton-3{--accent:#964c11;--pale:#fff2df}
+.pastille-nom{display:inline-grid;place-items:center;flex:none;border-radius:50%;width:34px;height:34px;background:var(--pale);color:var(--accent);font-size:12px;font-weight:680}
+#mois-actuel,.ctrl-tete select,.ctrl-bas [data-interroger]{background:#fff;border:1px solid var(--ligne);border-radius:10px;padding:0 14px;min-height:40px;font-size:13px;font-weight:580}
+#mois-actuel:hover,.ctrl-bas [data-interroger]:hover{background:#edf3ff}
+#v-admin .adm-heading h1{color:var(--encre)}
+#v-admin .adm-mois{position:relative}
+#v-admin .adm-mois .lib::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#v-admin .adm-mois:focus-within{outline:2px solid #508deb;outline-offset:2px}
+#v-admin #adm-choix-mois{position:absolute;inset:0 44px;opacity:0;width:calc(100% - 88px);height:100%;margin:0;cursor:pointer}
+#v-admin .adm-mois:has(select:hover) .lib{color:var(--azur)}
+#v-admin .ctrl-nom{justify-content:flex-start}
+.ctrl-nom .etiquette{margin-left:auto}
+.ctrl-liste strong{float:right;font-size:13px}
+.ctrl-liste .pastille-nom{float:left;margin:3px 11px 15px 0}
+.ctrl-liste button{padding:14px 12px}
+.ctrl-liste button:not([aria-pressed=true]){border-bottom-color:var(--ligne)}
+.ctrl-mesures{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0;border:1px solid var(--ligne);border-radius:12px;background:#f8fafc}
+.ctrl-mesures div{padding:14px 18px}
+.ctrl-mesures div+div{border-left:1px solid var(--ligne)}
+.ctrl-mesures small{font-size:12px;color:var(--gris)}
+.ctrl-mesures strong{display:block;font-size:22px;letter-spacing:-.6px;margin-top:4px}
+.ctrl-mesures div:first-child strong{color:var(--azur)}
+.ctrl-detail h4{border-top:0;padding-top:0}
+.ctrl-detail li{gap:22px;min-height:44px}
+#v-admin .ctrl-bas{justify-content:flex-end}
+#v-admin .ctrl-bas [data-interroger]{min-height:44px;margin-left:0}
+#v-admin .ctrl-bas .btn{background:var(--azur)}
+@media(min-width:801px){
+  #v-admin.vue{display:block;position:relative;max-width:none;--bord:clamp(18px,2.25vw,40px)}
+  #v-admin .adm-sidebar{position:static;flex-direction:row;align-items:center;gap:clamp(12px,2vw,32px);height:66px;padding:0 var(--bord);border:0;background:var(--encre)}
+  #v-admin .adm-brand{color:#fff;font-size:15px;margin:0;padding:0;flex:none}
+  #v-admin .adm-brand .logo-marque{height:41px;width:78px;filter:brightness(0) invert(1)}
+  #v-admin .onglets{flex-direction:row;gap:4px}
+  #v-admin .onglets button{width:auto;min-height:40px;padding:0 13px;gap:8px;color:#d4e1f8;font-size:13px;white-space:nowrap}
+  #v-admin .onglets button:hover{background:#ffffff12}
+  #v-admin .onglets button.actif,#v-admin .onglets button.actif:hover{background:#ffffff24;color:white;font-weight:650}
+  #v-admin .adm-sidebar-pied,#v-admin .adm-compte .adm-avatar{display:none}
+  #v-admin .adm-compte{position:absolute;top:11px;right:var(--bord);color:#dce9ff}
+  #v-admin .adm-compte .ico{background:#ffffff12;color:white;box-shadow:none}
+  #v-admin .adm-espace{margin:auto;max-width:1640px;padding:0 var(--bord) 24px}
+  #v-admin .adm-entete{min-height:84px;background:none;border:0;padding:0}
+  #v-admin .adm-heading h1{font-size:26px;letter-spacing:-.85px;margin:0 0 3px}
+  #v-admin .adm-contenu{padding:0}
+  #v-admin .adm-barre{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+  #v-admin .adm-mois{margin:0;width:260px;gap:0;border-radius:11px;box-shadow:0 0 0 1px var(--ligne);background:#fff;color:var(--encre)}
+  #v-admin .adm-mois button{border:0}
+  #v-admin .adm-mois button:hover{background:#edf3ff}
+  #v-admin .equipe-commandes{display:flex;justify-content:flex-end;gap:10px;margin:0 0 0 auto;width:max-content}
+  #v-admin .equipe-periode{margin:0 0 12px}
+  .ctrl-tete select{width:30%;min-width:306px;margin:0}
+  #v-admin .choix-periode{background:#e5ebf4}
+  #v-admin .choix-periode button{font-size:13px;padding:6px 13px}
+  #v-admin .choix-periode button[aria-pressed=true]{color:var(--azur)}
+  #v-admin .equipe-indicateurs,.totaux-equipe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #v-admin .equipe-indicateurs{float:right;min-height:64px;margin:0;padding:0 6px 0 18px;gap:26px}
+  #v-admin .equipe-indicateurs strong{font-size:19px;color:var(--encre);letter-spacing:-.4px}
+  #v-admin .equipe-indicateurs span{font-size:11px}
+  .totaux-equipe{margin-bottom:14px;min-height:64px}
+  #v-admin .totaux-equipe button{display:flex;gap:11px;align-items:center;min-height:64px;padding:8px 16px;border:1px solid var(--ligne);border-radius:13px;background:#fff;color:var(--encre);text-align:left;font-size:14px;font-weight:640;text-decoration:none}
+  .totaux-equipe button small{display:block;color:var(--gris);font-weight:450;margin-top:4px;font-size:11px}
+  .totaux-equipe strong{margin-left:20px;font-size:20px;letter-spacing:-.6px}
+  #v-admin .totaux-equipe button:hover{border-color:var(--azur)}
+  .cal-mois,.equipe-tableau,.archives{clear:both}
+  .cases-mois{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;border:1px solid var(--ligne);border-radius:15px;background:var(--ligne);overflow:hidden;--nb:5}
+  .semaines-6{--nb:6}
+  .semaines-4{--nb:4}
+  .entete-mois{background:#f9fbfe;color:var(--gris);font-size:12px;font-weight:620;padding:10px 13px}
+  .date-mois,.hors-mois{padding:5px 7px 6px;background:#fff;min-height:clamp(76px,calc((100svh - 338px)/var(--nb)),132px)}
+  .date-mois.repos{background:#f9fbfd}
+  .hors-mois{background:#eef2f8}
+  .date-mois.ce-jour{box-shadow:inset 0 0 0 2px #3976d9;background:#f4f8ff}
+  .numero-mois{display:flex;width:100%;align-items:center;gap:6px;font-size:13px;color:var(--encre);margin-bottom:2px}
+  .numero-mois b{display:grid;place-items:center;border-radius:7px;min-width:24px;height:23px;font-weight:650}
+  .numero-mois:hover b{background:#ddeafe}
+  .ce-jour .numero-mois b{color:#fff;background:var(--azur)}
+  .numero-mois span{color:var(--gris);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ligne-mois,.cle-mois span{display:flex;align-items:center;gap:6px}
+  .ligne-mois{padding:2px 6px;min-height:clamp(24px,3.3svh,34px);width:100%;border-radius:6px;font-size:13px;line-height:1.2;text-align:left}
+  .ligne-mois span,.ligne-mois b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .ligne-mois b{margin-left:auto;flex-shrink:0;max-width:55%;font-weight:630}
+  .ligne-mois:hover{background:#e6efff;color:var(--azur)}
+  .ligne-mois i,.cle-mois i{display:grid;place-items:center;flex:none;background:var(--f);color:var(--t);width:16px;height:16px;font-size:11px;font-style:normal;font-weight:750;border-radius:50%}
+  .etat-ok{--f:#dcf5eb;--t:#04714e}
+  .etat-attente{--f:#ffe6af;--t:#854507}
+  .etat-manque{--f:#e7edf5;--t:#596b86;color:var(--t)}
+  .etat-partielle{--f:#ffe4e6;--t:#9f243a}
+  .ligne-mois.etat-attente{color:var(--t);background:#fff6e1}
+  .ligne-mois.etat-partielle b{color:var(--t)}
+  .cle-mois{display:flex;gap:20px;margin:12px 4px;color:var(--gris);font-size:12px}
+  .ctrl-grille{grid-template-columns:minmax(306px,30%) minmax(0,1fr);gap:20px}
+  .ctrl-liste{max-height:calc(100svh - 245px)}
+  .ctrl-detail{padding:24px}
+  .ctrl-nom .pastille-nom{height:42px;width:42px;font-size:14px}
+  #v-admin .grille thead th{font-size:12px}
+  #v-admin .grille .cellule{padding-block:12px}
+  .jour-plages{font-weight:600;padding:6px}
+  .jour-plages:hover,.jour-plages[aria-pressed=true]{color:var(--azur);text-decoration:underline;text-underline-offset:4px}
+  .plages-equipe{margin-top:20px;border:1px solid var(--ligne);background:#fff;border-radius:16px;padding:20px 24px}
+  .plages-equipe>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--gris);margin-bottom:14px}
+  .plages-equipe h2{font-size:18px;letter-spacing:-.5px;color:var(--encre)}
+  .plages-equipe h2:first-letter{text-transform:uppercase}
+  .piste-equipe{width:100%;display:grid;grid-template-columns:20% 1fr 10%;align-items:center;gap:20px;text-align:left;min-height:56px;font-size:14px;font-weight:600}
+  .piste-equipe>:first-child{display:flex;align-items:center;gap:9px}
+  .piste-equipe>:last-child{text-align:right}
+  button.piste-equipe{border-top:1px solid var(--ligne)}
+  button.piste-equipe:hover{background:#f6f9ff}
+  div.piste-equipe{font-size:11px;color:var(--gris);min-height:32px}
+  .axe-equipe,.rail{position:relative;height:16px}
+  .axe-equipe span{position:absolute;transform:translateX(-50%)}
+  .rail{height:22px;background:#f1f4f9;border-radius:6px}
+  .rail i{position:absolute;top:0;height:100%;background:var(--accent);border-radius:5px}
+}
+@media(min-width:801px) and (max-width:1140px){
+  #v-admin .onglets button{padding:0 8px;font-size:12px}
+  #v-admin .onglets button svg,#v-admin #adm-titre{display:none}
+  #v-admin .adm-mois{width:225px}
+  #v-admin .adm-mois .lib{font-size:13px}
+  #v-admin .adm-barre{grid-template-columns:minmax(0,1fr) auto minmax(275px,1fr)}
+  #v-admin .adm-heading h1{font-size:21px}
+  #v-admin .choix-periode button{font-size:12px;padding-inline:8px}
+  #v-admin .equipe-indicateurs{gap:10px;padding-left:5px}
+  #v-admin .equipe-indicateurs span{max-width:76px}
+  #v-admin .totaux-equipe button{gap:6px;font-size:12px;padding:6px 8px}
+  .totaux-equipe strong{margin-left:3px;font-size:16px}
+  .ligne-mois{padding-inline:1px;font-size:12px;gap:3px}
+  .date-mois{padding-inline:4px}
+}
+@media(min-width:801px) and (max-width:930px){
+  #v-admin .onglets button{padding-inline:6px}
+  #v-admin .adm-brand .logo-marque{width:62px}
+}
+@media(min-width:801px) and (max-height:800px){
+  #v-admin .adm-entete{min-height:70px}
+  .date-mois{padding-block:2px}
+  .semaines-6 .numero-mois b{height:19px}
+  .semaines-6 .date-mois,.semaines-6 .hors-mois{min-height:70px}
+  .semaines-6 .ligne-mois{min-height:23px}
+  .entete-mois{padding-block:7px}
+  .ligne-mois{min-height:24px}
+  .ctrl-detail{padding:18px}
+  .ctrl-detail li{min-height:35px}
+}
+@media(max-width:800px){
+  .cal-mois,.totaux-equipe,.plages-equipe,#equipe-table,.ctrl-liste .pastille-nom,.ctrl-liste strong{display:none}
+  .ctrl-mesures{margin:12px 0}
+  .ctrl-mesures div{padding:8px 5px}
+  .ctrl-mesures strong{font-size:16px}
+  .ctrl-mesures small{font-size:10px}
+  .ctrl-tete select{width:100%}
+  #v-admin .equipe-commandes{justify-content:center}
+  #v-admin .adm-mois{margin:14px auto}
+  #v-admin .equipe-commandes{margin:0}
+  #v-admin .equipe-periode{margin:0 auto 12px}
+  #v-admin .ctrl-bas [data-interroger]{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -1014,7 +1175,8 @@ html{scrollbar-gutter:stable}
   <aside class="adm-sidebar" id="adm-sidebar">
     <div class="adm-brand"><img id="adm-logo" class="logo-marque" alt="" hidden><span id="adm-marque-nom">Horaires</span></div>
     <nav class="onglets" aria-label="Navigation du back office">
-      <button data-ong="equipe" class="actif"><span data-icone="calendar"></span>Feuilles de temps</button>
+      <button data-ong="equipe" class="actif"><span data-icone="calendar"></span>Tableau de bord</button>
+      <button data-ong="controle"><span data-icone="clock"></span>Contrôle des heures</button>
       <button data-ong="employes"><span data-icone="users"></span>Employés</button>
       <button data-ong="export"><span data-icone="download"></span>Exporter</button>
       <button data-ong="messages" id="ong-btn-messages"><span data-icone="message-circle"></span>Questions</button>
@@ -1023,15 +1185,19 @@ html{scrollbar-gutter:stable}
     <div class="adm-sidebar-pied"><span id="adm-entreprise"></span><span id="adm-role-nav">Back Office</span></div>
   </aside>
   <div class="adm-espace">
+    <div class="adm-barre">
     <header class="adm-entete">
       <button class="ico" id="adm-menu" aria-label="Ouvrir le menu" aria-controls="adm-sidebar" aria-expanded="false"><span data-icone="menu-2"></span></button>
-      <div class="adm-heading"><h1 id="adm-page-titre">Feuilles de temps</h1><span class="adm-sous-titre" id="adm-page-sous">Superviser les journées</span></div>
+      <div class="adm-heading"><h1 id="adm-page-titre">Feuilles de temps</h1><span class="adm-sous-titre" id="adm-page-sous">Tableau de bord</span></div>
       <div class="adm-compte"><span id="adm-titre">Back Office</span><span class="adm-avatar" id="adm-avatar">BO</span><button class="ico" id="btn-sortir-adm" title="Se déconnecter" aria-label="Se déconnecter"><span data-icone="logout"></span></button></div>
     </header>
-    <main class="adm-contenu">
       <div class="nav-mois adm-mois">
-        <button id="adm-prev" aria-label="Mois précédent">‹</button><div class="lib" id="adm-mois-lib"></div><button id="adm-next" aria-label="Mois suivant">›</button>
+        <button id="adm-prev" aria-label="Mois précédent">‹</button><div class="lib" id="adm-mois-lib" aria-live="polite"></div>
+        <select id="adm-choix-mois" aria-label="Choisir un mois"></select><button id="adm-next" aria-label="Mois suivant">›</button>
       </div>
+      <div class="equipe-commandes" id="adm-outils"></div>
+    </div>
+    <main class="adm-contenu">
       <section id="pointe-demandes-admin" aria-label="Réactions des employés" aria-live="polite" hidden></section>
       <div id="ong-equipe"></div>
       <div id="ong-employes" hidden></div>
@@ -1546,7 +1712,7 @@ const S = {
   annee: new Date().getFullYear(),
   mois: new Date().getMonth() + 1,
   pointages: [], employes: [], entreprise: '',
-  ongletAdmin: 'equipe',
+  ongletAdmin: 'equipe', vueEquipe:'mois', tableauLarge:false, controleOuvert:false, filtreControle:'',
   msgJour: null, msgEdit: null, autresMois: [], filViser: false,
   jrJours: 14, jrQui: null, journal: [], jrActeurs: [],
   jourSel: null, moisDeplie: false, qOuvert: false,
@@ -1573,7 +1739,8 @@ function effacerSession() {
   Object.assign(S, {employes:[], pointages:[], messages:[], fils:[], filMsg:null, msgEdit:null,
     msgJour:null, msgCharges:false, autresMois:[], journal:[], jrActeurs:[], retards:[],
     pointageDemandes:[], detEmp:null, detCharge:null, detMsgs:[], ongletAdmin:'equipe',
-    vueEmp:'aujourdhui', jourSel:null, qOuvert:false, controleJour:null,toutesJournees:false, archives:false, filViser:false});
+    vueEquipe:'mois', tableauLarge:false, controleOuvert:false, filtreControle:'', datePlages:null, semaineEquipe:null,
+    vueEmp:'aujourdhui', jourSel:null, qOuvert:false, controleJour:null,toutesJournees:null, archives:false, filViser:false});
   observateurQuestions?.disconnect(); observateurQuestions=null;
   brouillons.clear(); envoisFil.clear(); lectureFil++;
   REVUE_QUESTIONS.brouillons.clear(); REVUE_QUESTIONS.envois.clear();
@@ -1773,9 +1940,11 @@ function moisNav(delta) {
     changerFilEmploye(cible.getFullYear(),cible.getMonth()+1);
     charger();return;
   }
-  S.mois += delta;
-  if (S.mois > 12) { S.mois = 1; S.annee++; }
-  if (S.mois < 1) { S.mois = 12; S.annee--; }
+  const cible=new Date(S.annee,S.mois-1+delta,1);
+  if(cible.getFullYear()<2020||cible.getFullYear()>2100)return;
+  S.mois=cible.getMonth()+1;
+  S.annee=cible.getFullYear();
+  S.controleJour=null; S.datePlages=null; S.toutesJournees=null;
   S.msgJour=null; S.msgEdit=null; S.archives=false;
   S.jourSel = null; S.moisDeplie = false;   // le mois change, le jour choisi aussi
   S.messages = []; S.msgCharges = false; // chaque mois a son propre fil de questions
@@ -2768,20 +2937,35 @@ function renderAdmin() {
   $('adm-marque-nom').textContent = S.entreprise || 'Horaires';
   $('adm-mois-lib').parentElement.hidden = ['employes','journal'].includes(S.ongletAdmin);
   $('adm-mois-lib').textContent = MOIS[S.mois - 1] + ' ' + S.annee;
+  const choix=$('adm-choix-mois');
+  if(choix.dataset.annee!==String(S.annee)){
+    choix.replaceChildren();
+    for(const an of [S.annee-1,S.annee,S.annee+1]){
+      if(an<2020||an>2100)continue;
+      const groupe=document.createElement('optgroup');
+      groupe.label=String(an);
+      MOIS.forEach((nom,i)=>groupe.append(new Option(nom+' '+an,String(12*an+i))));
+      choix.append(groupe);
+    }
+    choix.dataset.annee=S.annee;
+  }
+  choix.value=String(S.annee*12+S.mois-1);
   if (!['equipe', 'employes', 'export', 'messages', 'journal'].includes(S.ongletAdmin)) S.ongletAdmin = 'equipe';
   $('ong-btn-messages').innerHTML = icone('message-circle') + 'Questions' +
     (S.msgNonLus ? '<span class="pastille">' + S.msgNonLus + '</span>' : '');
-  document.querySelectorAll('.onglets button').forEach(b => b.classList.toggle('actif', b.dataset.ong === S.ongletAdmin));
+  const courant=S.ongletAdmin==='equipe'&&S.controleOuvert?'controle':S.ongletAdmin;
+  document.querySelectorAll('.onglets button').forEach(b => b.classList.toggle('actif', b.dataset.ong === courant));
+  $('adm-outils').hidden=S.ongletAdmin!=='equipe';
   $('ong-equipe').hidden = S.ongletAdmin !== 'equipe';
   $('ong-employes').hidden = S.ongletAdmin !== 'employes';
   $('ong-export').hidden = S.ongletAdmin !== 'export';
   $('ong-messages').hidden = S.ongletAdmin !== 'messages';
   $('ong-journal').hidden = S.ongletAdmin !== 'journal';
-  const titres = { equipe:'Superviser', employes:'Employés', export:'Exporter', messages:'Questions', journal:'Journal' };
-  const sousTitres = { equipe:'Feuilles de temps de l’équipe', employes:'Spécifier les horaires et gérer les accès', export:'Les feuilles de temps du mois', messages:'Échanges avec les collaborateurs', journal:'Inspecter les modifications' };
-  $('adm-page-titre').textContent = titres[S.ongletAdmin];
-  $('adm-page-sous').textContent = sousTitres[S.ongletAdmin];
-  document.querySelectorAll('.onglets button').forEach(b => b.setAttribute('aria-current', b.dataset.ong === S.ongletAdmin ? 'page' : 'false'));
+  const titres = { equipe:'Feuilles de temps', controle:'Contrôle des heures', employes:'Employés', export:'Exporter', messages:'Questions', journal:'Journal' };
+  const sousTitres = { equipe:'Tableau de bord', controle:'Journées de l’équipe', employes:'Horaires et accès', export:'Les feuilles de temps du mois', messages:'Échanges avec les collaborateurs', journal:'Historique des modifications' };
+  $('adm-page-titre').textContent = titres[courant];
+  $('adm-page-sous').textContent = sousTitres[courant];
+  document.querySelectorAll('.onglets button').forEach(b => b.setAttribute('aria-current', b.dataset.ong === courant ? 'page' : 'false'));
   if (S.ongletAdmin === 'equipe') renderEquipe();
   if (S.ongletAdmin === 'employes') renderEmployes();
   if (S.ongletAdmin === 'export') renderExport();
@@ -3105,6 +3289,88 @@ function bandeauRetards() {
 }
 /* La vue hebdomadaire n'utilise que le mois déjà chargé. Les journées d'un
    mois voisin se consultent en changeant de période, jamais avec une ligne vide. */
+/* Lecture du mois. Une case vide ne vaut jamais une journée à zéro heure. */
+function avatarBureau(e,i) {
+  const initiales = (e.prenom.slice(0,1)+(e.nom||'').slice(0,1)).toUpperCase();
+  return '<span class="pastille-nom ton-'+i%4+'" aria-hidden="true">'+esc(initiales)+'</span>';
+}
+function dureeBureau(p) {
+  if(!p) return '—';
+  const brut=jourMin(p);
+  if(!brut) {
+    const absences=[...new Set([p.matin_type,p.apm_type].filter(t=>t&&t!=='travail'))];
+    if(absences.length) return absences.map(t=>BADGES[t]||TYPES[t]).join(' / ');
+    if(p.pointe_etat&&p.pointe_etat!=='termine') return 'En cours';
+  }
+  return fmtMin(p.approuve?minutesApprouvees(p):brut);
+}
+function calendrierEquipe(actifs,jours,map,auj) {
+  const entetes=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  const debut=(jours[0].js+6)%7, semaines=Math.ceil((debut+jours.length)/7);
+  const vide='<div class="hors-mois" aria-hidden="true"></div>';
+  const cases=jours.map(j=>{
+    const ferie=ferieGE(j.iso), repos=ferie||j.js===0||j.js===6;
+    const date=empDateLongue(j.iso);
+    const fiches=actifs.map(e=>{
+      const p=map[e.id]?.[j.iso];
+      const manque=!p&&!repos&&j.iso<auj&&e.actif&&e.role==='employe';
+      if(!p&&!manque) return '';
+      const demande=p?.demande_etat==='attente'||p?.pointe_attente;
+      const etat=manque?'manque':demande||!p.approuve?'attente':minutesRefusees(p)?'partielle':'ok';
+      const statut=manque?'Sans feuille':demande?'Demande en attente':libDecisionHeures(p);
+      const duree=dureeBureau(p);
+      const lib=nomComplet(e)+' · '+date+' · '+statut+(p?' · '+duree:'');
+      const nom=actifs.some(a=>a.id!==e.id&&a.prenom===e.prenom)?nomComplet(e):e.prenom;
+      return '<button class="ligne-mois etat-'+etat+'" data-fiche="'+esc(e.id)+'" data-date="'+j.iso+
+        '" title="'+esc(lib)+'" aria-label="'+esc(lib)+'"><i aria-hidden="true">'+
+        ({ok:'✓',partielle:'±',attente:'!',manque:'–'})[etat]+'</i><span>'+esc(nom)+'</span><b>'+esc(duree)+'</b></button>';
+    }).join('');
+    return '<div class="date-mois'+(repos?' repos':'')+(j.iso===auj?' ce-jour':'')+'">'+
+      '<button class="numero-mois" data-date-semaine="'+j.iso+'" aria-label="'+esc('Voir la semaine du '+date)+'" title="Voir la semaine">'+
+      '<b>'+j.num+'</b>'+(ferie?'<span>'+esc(ferie)+'</span>':'')+'</button>'+fiches+'</div>';
+  }).join('');
+  return '<section class="cal-mois" aria-label="Calendrier des heures"><div class="cases-mois semaines-'+semaines+'">'+
+    entetes.map(lib=>'<div class="entete-mois">'+lib+'</div>').join('')+vide.repeat(debut)+cases+vide.repeat(semaines*7-jours.length-debut)+
+    '</div><div class="cle-mois"><span class="etat-ok"><i>✓</i> Validée</span><span class="etat-attente"><i>!</i> À vérifier</span>'+
+    '<span class="etat-partielle"><i>±</i> Heures refusées déduites</span><span class="etat-manque"><i>–</i> Sans feuille</span></div></section>';
+}
+/* Les plages décrivent le travail enregistré. Seule la décision fixe le total approuvé. */
+function chronologieEquipe(actifs,jours,map,auj) {
+  const remplis=jours.filter(j=>actifs.some(e=>map[e.id]?.[j.iso]));
+  const jour=jours.find(j=>j.iso===S.datePlages)||remplis.find(j=>j.iso===auj)||remplis.at(-1)||jours[0];
+  const lignes=actifs.map(e=>{
+    const p=map[e.id]?.[jour.iso];
+    return {e,p,plages:segmentsJour(p).filter(([d,f])=>Number.isFinite(d)&&Number.isFinite(f)&&f>d)};
+  });
+  const plages=lignes.flatMap(l=>l.plages);
+  const debut=Math.floor(Math.min(360,...plages.map(p=>p[0]))/120)*120;
+  const fin=Math.ceil(Math.max(1200,...plages.map(p=>p[1]))/120)*120;
+  const position=n=>100*n/(fin-debut)+'%';
+  let axe='';
+  for(let h=debut;h<=fin;h+=120) axe+='<span style="left:'+position(h-debut)+'">'+fmtHM(h)+'</span>';
+  return '<section class="plages-equipe"><div><h2>'+esc(empDateLongue(jour.iso))+'</h2><span>Plages enregistrées · Heure de Genève</span></div>'+
+    '<div class="piste-equipe"><span>Équipe</span><div class="axe-equipe">'+axe+'</div><span>Durée</span></div>'+
+    lignes.map(({e,p,plages},i)=>{
+      const lib=nomComplet(e)+' · '+empDateLongue(jour.iso)+' · '+(p?libDecisionHeures(p):'Sans feuille')+
+        plages.map(([d,f])=>' · '+fmtHM(d)+' – '+fmtHM(f)).join('');
+      return '<button class="piste-equipe ton-'+i%4+'" data-fiche="'+esc(e.id)+'" data-date="'+jour.iso+'" title="'+esc(lib)+'" aria-label="'+esc(lib)+'">'+
+        '<span>'+avatarBureau(e,i)+esc(nomComplet(e))+'</span><span class="rail">'+plages.map(([d,f])=>
+          '<i style="left:'+position(d-debut)+';width:'+position(f-d)+'"></i>').join('')+'</span><strong>'+esc(dureeBureau(p))+'</strong></button>';
+    }).join('')+'</section>';
+}
+function consulterFiche(emp,iso) {
+  const e=S.employes.find(e=>e.id===emp);
+  if(S.lecture) return ouvrirDetails(emp);
+  if(!e?.actif||e.role!=='employe'||!ptgMap()[emp]?.[iso]) return ouvrirJour(emp,iso);
+  S.controleJour=emp+'|'+iso;
+  S.toutesJournees=true;
+  S.filtreControle='';
+  S.controleOuvert=true;
+  renderAdmin();
+  $('controle-equipe').querySelector('.ctrl-liste [aria-pressed=true]')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
 function joursEquipe(jours) {
   if (S.vueEquipe === 'mois') return jours;
   const auj = S.auj || aujourdhui();
@@ -3131,27 +3397,38 @@ function equipeSemaine(delta) {
    L'arrêt d'un véhicule ne permet pas de déduire la nature d'une interruption. */
 function controleEquipe(actifs,jours,map,auj){
   const lignes=[];
+  if(!actifs.some(e=>e.actif&&e.id===S.filtreControle))S.filtreControle='';
   for(const e of actifs){
-    if(e.role!=='employe'||!e.actif)continue;
+    if(e.role!=='employe'||!e.actif||(S.filtreControle&&e.id!==S.filtreControle))continue;
     for(const j of jours){
       const p=map[e.id]?.[j.iso];
       if(!p&&(j.iso>=auj||j.js===0||j.js===6||ferieGE(j.iso)))continue;
       const enCours=p?.pointe_etat&&p.pointe_etat!=='termine';
       const corr=p?.pointe_attente||p?.demande_etat==='attente';
       const sup=p&&!p.approuve&&heuresSupJour(p,j.iso,j.js)>0;
-      const etat=corr?'Demande en attente':!p?'Feuille absente':enCours?'À compléter':p.approuve?'Validée':sup?'Heures sup.':'À valider';
+      const etat=corr?'Demande en attente':!p?'Feuille absente':enCours?'À compléter':p.approuve?(minutesRefusees(p)?'Avec refus':'Validée'):sup?'Heures sup.':'À valider';
       lignes.push({e,j,p,etat,priorite:corr?0:enCours||sup?1:!p?3:p.approuve?4:2});
     }
   }
   lignes.sort((a,b)=>a.priorite-b.priorite||b.j.iso.localeCompare(a.j.iso));
-  const attente=lignes.filter(x=>x.priorite<4),liste=S.toutesJournees?lignes:attente;
+  const attente=lignes.filter(x=>x.priorite<4);
+  const toutes=S.toutesJournees??!attente.length;
+  const liste=toutes?lignes:attente;
   const index=Math.max(0,liste.findIndex(x=>x.e.id+'|'+x.j.iso===S.controleJour));
   const choix=liste[index];
   const panneau=$('controle-equipe');
   const lots=[['À traiter',attente.length],['Toutes',lignes.length]];
-  panneau.innerHTML='<div class="ctrl-tete"><h2>Contrôle des heures</h2><div class="choix-periode">'+
-    lots.map(([lib,n],i)=>'<button data-lot="'+i+'" aria-pressed="'+(!!S.toutesJournees===!!i)+'">'+lib+' ('+n+')</button>').join('')+
+  const membres=actifs.filter(e=>e.actif&&e.role==='employe');
+  panneau.innerHTML='<div class="ctrl-tete"><select aria-label="Filtrer les journées par employé"><option value="">Toute l’équipe</option>'+
+    membres.map(e=>'<option value="'+esc(e.id)+'"'+(S.filtreControle===e.id?' selected':'')+'>'+esc(nomComplet(e))+'</option>').join('')+
+    '</select><div class="choix-periode">'+
+    lots.map(([lib,n],i)=>'<button data-lot="'+i+'" aria-pressed="'+(toutes===!!i)+'">'+lib+' ('+n+')</button>').join('')+
     '</div></div><div class="ctrl-grille"><div class="ctrl-liste"></div><div class="ctrl-detail"></div></div>';
+  panneau.querySelector('select').onchange=ev=>{
+    S.filtreControle=ev.target.value; S.toutesJournees=null;
+    controleEquipe(actifs,jours,map,auj);
+    panneau.querySelector('select').focus({preventScroll:true});
+  };
   panneau.querySelectorAll('[data-lot]').forEach(b=>b.onclick=()=>{
     S.toutesJournees=b.dataset.lot==='1';controleEquipe(actifs,jours,map,auj);
     panneau.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
@@ -3159,10 +3436,10 @@ function controleEquipe(actifs,jours,map,auj){
   const grille=panneau.querySelector('.ctrl-grille');
   if(!choix){grille.className='ctrl-vide';grille.textContent=lignes.length?'Aucune journée à traiter sur cette période.':'Aucune feuille disponible pour cette période.';return;}
   const el=panneau.querySelector('.ctrl-liste'),detail=panneau.querySelector('.ctrl-detail');
-  el.innerHTML=liste.map(({e,j,etat,priorite},i)=>
-    '<button aria-pressed="'+(i===index)+'"><b>'+esc(nomComplet(e))+'</b><small>'+esc(empDateLongue(j.iso))+
+  el.innerHTML=liste.map(({e,j,p,etat,priorite},i)=>
+    '<button aria-pressed="'+(i===index)+'">'+avatarBureau(e,actifs.indexOf(e))+'<strong>'+esc(dureeBureau(p))+'</strong><b>'+esc(nomComplet(e))+'</b><small>'+esc(empDateLongue(j.iso))+
     '</small><span class="etiquette e'+priorite+'">'+etat+'</span></button>').join('');
-  function inspecter(i){
+  function afficherFiche(i){
     const {e,p,j,etat,priorite}=liste[i];
     S.controleJour=e.id+'|'+j.iso;
     for(const b of el.children)b.setAttribute('aria-pressed',String(b===el.children[i]));
@@ -3175,15 +3452,19 @@ function controleEquipe(actifs,jours,map,auj){
     const abs=[...new Set([p?.matin_type,p?.apm_type].filter(t=>t&&t!=='travail'))];
     const total=p?.approuve?minutesApprouvees(p):jourMin(p);
     const sup=p&&!p.approuve?heuresSupJour(p,j.iso,j.js):0;
-    detail.innerHTML='<div class="ctrl-nom"><div><h3>'+esc(nomComplet(e))+'</h3><small>'+esc(empDateLongue(j.iso))+'</small></div><div><strong>'+(p?fmtMin(total):'—')+'</strong><small>'+(p?.approuve?'Validé':'À vérifier')+'</small></div></div>'+
+    const amplitude=segments.length?segments.at(-1)[1]-segments[0][0]:null;
+    const interruptions=segments.reduce((n,[d],k)=>k?n+Math.max(0,d-segments[k-1][1]):0,0);
+    const mesure=(lib,min)=>'<div><small>'+lib+'</small><strong>'+(min==null?'—':fmtMin(min))+'</strong></div>';
+    detail.innerHTML='<div class="ctrl-nom">'+avatarBureau(e,actifs.indexOf(e))+'<div><h3>'+esc(nomComplet(e))+'</h3><small>'+esc(empDateLongue(j.iso))+'</small></div><span class="etiquette e'+priorite+'">'+etat+'</span></div>'+
+      '<div class="ctrl-mesures">'+mesure(p?.approuve?'Heures validées':'Heures à vérifier',p?total:null)+mesure('Amplitude',amplitude)+mesure('Interruptions',segments.length?interruptions:null)+'</div>'+
       '<h4>Déroulé de la journée</h4><ul>'+parcours+'</ul>'+
       abs.map(t=>'<p>'+esc(TYPES[t])+'</p>').join('')+
       (!p?'<p>Aucune feuille reçue. Vérifier le planning et les déplacements avant de compléter.</p>':'')+
       (sup?'<p class="alerte-jour">'+fmtMin(sup)+' supplémentaires à vérifier'+(!p.remarque?.trim()?' · sans explication':'')+'</p>':'')+
       (p?.remarque?'<p class="note-jour">'+esc(p.remarque)+'</p>':'')+
       (p?.demande_motif&&p.demande_etat==='attente'?'<p class="note-jour">'+esc(p.demande_motif)+'</p>':'')+
-      htmlDecisionHeures(p)+'<div class="ctrl-bas"><span class="etiquette e'+priorite+'">'+etat+'</span>'+
-      '<button data-interroger aria-expanded="false">Poser une question</button><button class="btn" data-inspecter>Inspecter la journée</button></div><div class="ctrl-question" hidden></div>';
+      htmlDecisionHeures(p)+'<div class="ctrl-bas">'+
+      '<button data-interroger aria-expanded="false">Poser une question</button><button class="btn" data-ouvrir-fiche>Ouvrir la feuille</button></div><div class="ctrl-question" hidden></div>';
     const question=detail.querySelector('.ctrl-question');
     const bouton=detail.querySelector('[data-interroger]');
     bouton.onclick=()=>{
@@ -3195,14 +3476,33 @@ function controleEquipe(actifs,jours,map,auj){
       bouton.setAttribute('aria-expanded',String(!question.hidden));
       if(!question.hidden)question.querySelector('textarea').focus();
     };
-    detail.querySelector('[data-inspecter]').onclick=()=>ouvrirJour(e.id,j.iso);
+    detail.querySelector('[data-ouvrir-fiche]').onclick=()=>ouvrirJour(e.id,j.iso);
   }
-  Array.from(el.children).forEach((b,i)=>b.onclick=()=>inspecter(i));
-  inspecter(index);
+  Array.from(el.children).forEach((b,i)=>b.onclick=()=>afficherFiche(i));
+  afficherFiche(index);
   const actif=el.children[index];
-  el.scrollTop=actif.offsetTop;el.scrollLeft=actif.offsetLeft;
+  el.scrollTop=actif.offsetTop-6;
+  el.scrollLeft=actif.offsetLeft-6;
 }
 
+function lierPeriodesEquipe(){
+  function afficher(vue,large=false){
+    S.vueEquipe=vue; S.tableauLarge=large;
+    if(S.controleOuvert)S.toutesJournees=null;
+    renderEquipe();
+  }
+  $('equipe-semaine').onclick=()=>afficher('semaine');
+  $('equipe-mois').onclick=()=>afficher('mois');
+  $('equipe-table')?.addEventListener('click',()=>afficher('mois',true));
+  $('equipe-prev').onclick=()=>equipeSemaine(-1);
+  $('equipe-suiv').onclick=()=>equipeSemaine(1);
+  $('mois-actuel').onclick=()=>{
+    const [an,mois]=(S.auj||aujourdhui()).split('-').map(Number);
+    S.vueEquipe='mois'; S.tableauLarge=false; S.semaineEquipe=null;
+    if(S.annee===an&&S.mois===mois)renderEquipe();
+    else moisNav((an-S.annee)*12+mois-S.mois);
+  };
+}
 function renderEquipe() {
   peindreDemandesPointe();
   const map = ptgMap();
@@ -3226,10 +3526,23 @@ function renderEquipe() {
     const j = jours.find(j => j.iso === p.jour);
     return total + heuresSupJour(p,p.jour,j.js);
   },0);
-  let html = '<div class="equipe-commandes"><div class="equipe-periode"><button id="equipe-prev" aria-label="Semaine précédente"' + (mensuel ? ' hidden' : '') + '>' + icone('chevron-left') + '</button><span id="equipe-periode">' + esc(periode) + '</span><button id="equipe-suiv" aria-label="Semaine suivante"' + (mensuel ? ' hidden' : '') + '>' + icone('chevron-right') + '</button></div>' +
-    '<div class="choix-periode" aria-label="Période des feuilles de temps"><button id="equipe-semaine" aria-pressed="' + !mensuel + '">Semaine</button><button id="equipe-mois" aria-pressed="' + mensuel + '">Mois</button></div></div>';
-  if(!lecture)html+='<section id="controle-equipe" aria-label="Superviser les journées"></section>';
+  let html = '<div class="equipe-periode"'+(mensuel?' hidden':'')+'><button id="equipe-prev" aria-label="Semaine précédente"' + (mensuel ? ' hidden' : '') + '>' + icone('chevron-left') + '</button><span id="equipe-periode">' + esc(periode) + '</span><button id="equipe-suiv" aria-label="Semaine suivante"' + (mensuel ? ' hidden' : '') + '>' + icone('chevron-right') + '</button></div>';
+  $('adm-outils').innerHTML='<button id="mois-actuel">Ce mois</button><div class="choix-periode" aria-label="Période des feuilles de temps">'+
+    '<button id="equipe-mois" aria-pressed="'+(mensuel&&(!S.tableauLarge||S.controleOuvert))+'">Mois</button><button id="equipe-semaine" aria-pressed="'+!mensuel+'">Semaine</button>'+
+    (S.controleOuvert?'':'<button id="equipe-table" aria-pressed="'+(mensuel&&S.tableauLarge)+'">Tableau</button>')+'</div>';
+  if(!lecture&&S.controleOuvert){
+    $('ong-equipe').innerHTML=html+'<section id="controle-equipe" aria-label="Journées de l’équipe"></section>';
+    lierPeriodesEquipe();
+    controleEquipe(actifs,jours,map,auj);
+    return;
+  }
   html += '<div class="equipe-indicateurs" id="equipe-indicateurs"><div><strong>' + presents.length + '</strong><span>Techniciens</span></div><div><strong>' + (lecture ? approuves : attente) + '</strong><span>' + (lecture ? 'Journées approuvées' : 'Journées à approuver') + '</span></div><div><strong>' + (lecture ? attente : fmtMin(supNonValidees)) + '</strong><span>' + (lecture ? 'En attente d’approbation' : 'Heures sup à examiner') + '</span></div></div>';
+  html+='<div class="totaux-equipe">'+actifs.map((e,i)=>{
+    const valides=jours.map(j=>map[e.id]?.[j.iso]).filter(p=>p?.approuve);
+    const total=valides.reduce((n,p)=>n+minutesApprouvees(p),0);
+    return '<button class="emp-lien" data-emp="'+esc(e.id)+'">'+avatarBureau(e,i)+'<span>'+esc(nomComplet(e))+
+      '<small>Heures validées</small></span><strong>'+(valides.length?fmtMin(total):'—')+'</strong></button>';
+  }).join('')+'</div>';
   if (archives.length) {
     const attenteArchive = archives.reduce((n,e) => n + Object.values(map[e.id]).filter(p => visibles.has(p.jour) && !p.approuve).length,0);
     html += '<button class="js-lien archives" id="voir-archives" aria-expanded="'+!!S.archives+'">'+
@@ -3249,8 +3562,20 @@ function renderEquipe() {
       '<div class="ef-etats">' + bilanDecisionHeures(lignes) + '<span class="ok">' + valides + ' approuvée' + (valides>1?'s':'') + '</span><span class="attente">' + aValider + ' à approuver</span>' + (aConfirmer?'<span>'+aConfirmer+' à compléter</span>':'') + (manquants?'<span>'+manquants+' sans feuille</span>':'') + '</div>' +
       '<span class="ef-action">' + (lecture?'Consulter les journées':'Examiner les journées') + icone('chevron-right') + '</span></button>';
   }).join('') + '</div>';
-  html += '<div class="defile equipe-tableau' + (mensuel?' mode-mois':'') + '"><table class="grille" aria-label="Feuilles de temps ' + esc(periode) + '"><thead><tr><th scope="col">Employé</th>' +
-    jours.map(j=>'<th scope="col" class="'+((j.js===0||j.js===6)?'we-th':'')+(j.iso===auj?' auj-th':'')+'">'+JS_COURT[j.js]+'. '+j.num+'</th>').join('') + '<th scope="col">Total</th><th scope="col"><span class="sr-seul">Examiner</span></th></tr></thead><tbody>';
+  if(mensuel&&!S.tableauLarge){
+    html+=calendrierEquipe(actifs,jours,map,auj);
+  }else{
+    html+=tableauEquipe(actifs,jours,map,auj,lecture,periode,mensuel);
+    if(!mensuel)html+=chronologieEquipe(actifs,jours,map,auj);
+  }
+  if (!actifs.length) html += '<div class="equipe-vide-liste">Aucune feuille de temps pour cette période.</div>';
+  $('ong-equipe').innerHTML=html;
+  lierPeriodesEquipe();
+  lierTableauEquipe(lecture);
+}
+function tableauEquipe(actifs,jours,map,auj,lecture,periode,mensuel){
+  let html = '<div class="defile equipe-tableau' + (mensuel?' mode-mois':'') + '"><table class="grille" aria-label="Feuilles de temps ' + esc(periode) + '"><thead><tr><th scope="col">Employé</th>' +
+    jours.map(j=>'<th scope="col" class="'+((j.js===0||j.js===6)?'we-th':'')+(j.iso===auj?' auj-th':'')+'">'+(mensuel?'':'<button class="jour-plages" data-plages="'+j.iso+'">')+JS_COURT[j.js]+'. '+j.num+(mensuel?'':'</button>')+'</th>').join('') + '<th scope="col">Total saisi</th><th scope="col"><span class="sr-seul">Examiner</span></th></tr></thead><tbody>';
   for (const e of actifs) {
     const mapE = map[e.id] || {};
     const total = jours.reduce((s,j)=>s+jourMin(mapE[j.iso]),0);
@@ -3273,14 +3598,21 @@ function renderEquipe() {
     html += '<td class="tot-cell">'+fmtMin(total)+(sup?'<small class="equipe-sup">+'+fmtMin(sup)+' sup</small>':'')+'</td><td><button class="emp-lien equipe-examiner" data-emp="'+esc(e.id)+'">'+(lecture?'Voir':'Examiner')+icone('chevron-right')+'</button></td></tr>';
   }
   html += '</tbody></table></div><div class="legende-tableau equipe-legende"><span><i class="carre-legende approuvee"></i>Approuvée</span><span><i class="carre-legende attente"></i>En attente d’approbation</span><span><i class="carre-legende a-confirmer"></i>À vérifier</span></div>';
-  if (!actifs.length) html += '<div class="equipe-vide-liste">Aucune feuille de temps pour cette période.</div>';
-  $('ong-equipe').innerHTML=html;
-  if(!lecture)controleEquipe(actifs,jours,map,auj);
+  return html;
+}
+function lierTableauEquipe(lecture){
+  $('ong-equipe').querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>consulterFiche(b.dataset.fiche,b.dataset.date));
+  $('ong-equipe').querySelectorAll('[data-date-semaine]').forEach(b=>b.onclick=()=>{
+    S.semaineEquipe=S.datePlages=b.dataset.dateSemaine;
+    $('equipe-semaine').click();
+  });
+  const datePlages=$('ong-equipe').querySelector('.piste-equipe[data-date]')?.dataset.date;
+  $('ong-equipe').querySelectorAll('[data-plages]').forEach(b=>{
+    b.setAttribute('aria-pressed',String(datePlages===b.dataset.plages));
+    b.onclick=()=>{S.datePlages=b.dataset.plages;renderEquipe();};
+  });
   $('voir-archives')?.addEventListener('click',()=>{S.archives=!S.archives;renderEquipe();});
-  $('equipe-semaine').onclick=()=>{S.vueEquipe='semaine';renderEquipe();};
-  $('equipe-mois').onclick=()=>{S.vueEquipe='mois';renderEquipe();};
-  $('equipe-prev').onclick=()=>equipeSemaine(-1);
-  $('equipe-suiv').onclick=()=>equipeSemaine(1);
+
   if(!lecture) $('ong-equipe').querySelectorAll('.cellule').forEach(td=>td.addEventListener('click',()=>ouvrirJour(td.dataset.emp,td.dataset.jour)));
   $('ong-equipe').querySelectorAll('.emp-lien').forEach(b=>b.addEventListener('click',()=>ouvrirDetails(b.dataset.emp)));
   $('ong-equipe').querySelectorAll('[data-retard]').forEach(b=>b.addEventListener('click',()=>ouvrirDetails(b.dataset.retard)));
@@ -4426,6 +4758,10 @@ function init() {
   $('btn-sortir-adm').addEventListener('click', deconnexion);
   $('emp-prev').addEventListener('click', () => moisNav(-1));
   $('emp-next').addEventListener('click', () => moisNav(1));
+  $('adm-choix-mois').addEventListener('change',ev=>{
+    const delta=Number(ev.target.value)-(S.annee*12+S.mois-1);
+    if(delta&&Number.isInteger(delta))moisNav(delta);
+  });
   $('adm-prev').addEventListener('click', () => moisNav(-1));
   $('adm-next').addEventListener('click', () => moisNav(1));
   $('adm-menu').addEventListener('click', () => {
@@ -4436,7 +4772,9 @@ function init() {
   $('me-cct').addEventListener('change', majCctInfo);
   document.querySelectorAll('.onglets button').forEach(b =>
     b.addEventListener('click', () => {
-      S.ongletAdmin = b.dataset.ong;
+      S.controleOuvert = b.dataset.ong==='controle';
+      S.ongletAdmin = S.controleOuvert?'equipe':b.dataset.ong;
+      if(S.controleOuvert){S.controleJour=null;S.toutesJournees=null;S.filtreControle='';}
       $('v-admin').classList.remove('menu-ouvert');
       $('adm-menu').setAttribute('aria-expanded', 'false');
       $('adm-menu').setAttribute('aria-label', 'Ouvrir le menu');

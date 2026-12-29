@@ -248,6 +248,8 @@ try {
   await bureau.screenshot({ path: new URL('../work/essais/approbation-bureau-mobile.png', import.meta.url).pathname,
     fullPage: true });
   const bureauOrdi = await ecran('admin', 1440);
+  assert(await bureauOrdi.isVisible('.cal-mois'));
+  await bureauOrdi.click('#equipe-table');
   assert(await bureauOrdi.locator('#ong-equipe .grille').isVisible(), 'Tableau visible sur ordinateur');
   assert(!(await bureauOrdi.locator('#ong-equipe .equipe-mobile').isVisible()), 'Les fiches mobiles sont repliées sur ordinateur');
   await bureauOrdi.screenshot({ path: new URL('../work/essais/approbation-bureau-ordinateur.png', import.meta.url).pathname,
