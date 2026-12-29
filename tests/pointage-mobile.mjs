@@ -46,6 +46,14 @@ try{
  await page.evaluate(()=>{const b=document.querySelector('[data-envoyer-demande]');b.click();b.click();});
  await page.waitForFunction(()=>document.querySelector('[data-texte-demande]').disabled);
  assert.deepEqual(await page.evaluate(()=>appels.filter(c=>c.n==='message_ecrire').map(c=>c.a.p_jour)),['2026-12-28']);
+ assert.match(await page.evaluate(()=>appels.find(c=>c.n==='message_ecrire').a.p_texte),/^Demande de modification/);
+ await page.tap('#pointe-fermer');
+ await page.tap('#derniers-liste [data-jour="2026-12-28"]');
+ await page.tap('[data-question-emp]');
+ await page.fill('[data-texte-demande]','Pourquoi ?');
+ await page.tap('[data-envoyer-demande]');
+ await page.waitForFunction(()=>document.querySelector('[data-texte-demande]').disabled);
+ assert.match(await page.evaluate(()=>appels.filter(c=>c.n==='message_ecrire')[1].a.p_texte),/^Question du 28.12.2026/);
  await page.tap('#pointe-fermer');
  await page.tap('#btn-tout-mois');
  assert.equal(await page.innerText('#emp-mois-total'),'12h00');
