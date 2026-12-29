@@ -21,7 +21,7 @@ await pg.addInitScript(({E,PTG})=>{
 await pg.goto(new URL('../app/index.html', import.meta.url).href);
 await pg.waitForTimeout(1000);
 await pg.evaluate(()=>{S.annee=2026;S.mois=9;S.auj='2026-09-07';S.jourSel='2026-09-02';renderEmp();
-  ouvrirJour(S.moi.id,'2026-09-02');});
+  S.employes=[S.moi]; S.moi={role:'admin',id:'A1'};ouvrirJour('E1','2026-09-02');});
 await pg.waitForTimeout(500);
 const m = await pg.evaluate(() => {
   const el = document.querySelector('#voile-jour .modale');

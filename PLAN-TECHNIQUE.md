@@ -3166,3 +3166,11 @@ manuelle utilisent explicitement des comptes sans pointage temps réel.
 Les routines SQL exposées intentionnellement continuent de nécessiter un
 contrôle de rôle et de session. Les anciens scénarios de consultation comptable
 sont historiques. Ne pas rétablir cet accès pour les faire fonctionner.
+
+## 29 décembre 2026 — Consultation et supervision
+
+L’analyse des trajets reste extérieure à cette application. Les feuilles disponibles comportent des plages de travail, événements et notes, sans classification GPS fiable des arrêts. L’écran décrit donc les interruptions sans transformer automatiquement un arrêt en repas. Il donne la priorité aux demandes, aux feuilles incomplètes et aux heures supplémentaires. La question datée utilise le fil existant. La validation reste explicite dans l’inspecteur, séparée de la sauvegarde. Les vues d’équipe, le paramétrage des horaires, le journal et les exports restent disponibles.
+
+L’accueil employé affiche le cumul net validé et les dernières feuilles. Le calendrier et les messages donnent accès au détail, toujours en consultation. La migration consultation_heures révoque l’ancien pointage, réserve les changements au rôle admin et limite les données provisoires au jour et au statut. Les liens, les sessions, les historiques et les identifiants n’ont pas été modifiés. Le bureau conserve ses outils de correction et la prise en charge des anciennes demandes. Ne pas remettre en service un client qui demande à l’employé de pointer.
+
+Quatre pictogrammes Bootstrap Icons 1.13.1 sous licence MIT sont embarqués localement à côté des icônes Tabler. Aucun nouveau chargement externe. Les références de disposition sont Toggl Track et Deputy. Le test pointage-mobile utilise la page compilée et des réponses fictives, y compris une réponse ancienne contenant des horaires provisoires. Les tests SQL consultation_heures et retrait_acces utilisent une base locale vide.

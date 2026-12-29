@@ -22,16 +22,10 @@ await pg.addInitScript(({D,PTG})=>{
 await pg.goto(new URL('../app/index.html', import.meta.url).href);
 await pg.waitForTimeout(1000);
 const R=new URL('../work/essais/', import.meta.url).pathname;
-for (const [jour,nom] of [['2026-09-02','etat-envoye'],['2026-09-01','etat-approuve'],['2026-09-04','etat-confirmer']]) {
-  await pg.evaluate(j=>{S.annee=2026;S.mois=9;S.auj='2026-09-07';S.jourSel=j;renderEmp();},jour);
-  await pg.waitForTimeout(300);
-  const r=await pg.evaluate(()=>({
-    pastille:document.getElementById('js-etat').textContent,
-
-    h:document.documentElement.scrollHeight}));
-  console.log(nom.padEnd(17), '→', r.pastille);
-  if (nom==='etat-envoye') await pg.screenshot({path:R+'etats.png'});
+await pg.evaluate(()=>{S.annee=2026;S.mois=9;S.auj='2026-09-07';empChangerVue('mois');});
+for(const [date,lib] of [['01','8h00 validées'],['02','En vérification'],['04','En vérification'],['07','Sans feuille']]){
+ const el=pg.locator('#emp-liste [data-jour="2026-09-'+date+'"]');
+ if(!(await el.getAttribute('aria-label')).includes(lib))throw Error('Statut erroné '+date);
 }
-console.log('rappel du mois  :', await pg.evaluate(()=>document.getElementById('emp-etat').textContent));
-console.log('hauteur         :', await pg.evaluate(()=>document.documentElement.scrollHeight), 'pour 844');
+await pg.screenshot({path:R+'etats.png'});
 await nav.close();

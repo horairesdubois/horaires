@@ -24,7 +24,7 @@ await pg.addInitScript(({ SAMI }) => {
 await pg.goto(new URL('../app/index.html', import.meta.url).href);
 await pg.waitForTimeout(900);
 
-await pg.evaluate(() => { S.annee = 2026; S.mois = 9; ouvrirJour('E1', '2026-09-02'); });
+await pg.evaluate(() => { S.employes=[S.moi]; S.moi={role:'admin',id:'A1'}; S.annee = 2026; S.mois = 9; ouvrirJour('E1', '2026-09-02'); });
 await pg.waitForTimeout(300);
 
 const lire = () => pg.evaluate(() => ({
