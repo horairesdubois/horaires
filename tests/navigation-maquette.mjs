@@ -145,22 +145,56 @@ try {
   console.log('✓ Employé : navigation basse atteignable, trois vraies vues, calendrier et détail en lecture seule');
 
   const bureau = await ecran('admin', 1440);
-  for (const [width,height] of [[1366,768],[1440,900],[1280,720]]) {
-    await bureau.setViewportSize({width,height});
-    assert(await bureau.evaluate(()=>document.querySelector('[data-inspecter]').getBoundingClientRect().bottom<=innerHeight),'Inspection accessible sans défilement');
-  }
-  await bureau.setViewportSize({width:1440,height:900});
-
-  assert(await bureau.locator('#adm-sidebar').isVisible(), 'Barre latérale visible sur ordinateur');
-  assert(await bureau.evaluate(() => document.getElementById('adm-sidebar').getBoundingClientRect().right <=
-    document.querySelector('.adm-espace').getBoundingClientRect().left + 1), 'Le menu occupe bien une colonne latérale');
+  assert(await bureau.locator('#adm-sidebar').isVisible(), 'Navigation visible sur ordinateur');
+  assert(await bureau.evaluate(()=>document.querySelector('#adm-sidebar').getBoundingClientRect().bottom<=
+    document.querySelector('.adm-espace').getBoundingClientRect().top+1),'Navigation horizontale');
   assert(await bureau.locator('#adm-logo').isVisible(), 'Identité Hugo Dubois visible au bureau');
-  assert.equal(await bureau.locator('#adm-sidebar [data-ong]').count(), 5, 'Les cinq sections existantes sont conservées');
-  assert(await bureau.locator('#equipe-indicateurs').isVisible(), 'Indicateurs de contrôle dans la vue de travail');
-  assert.equal(await bureau.locator('#equipe-semaine').getAttribute('aria-pressed'), 'true', 'La semaine est la vue initiale');
+  assert.equal(await bureau.locator('#adm-sidebar [data-ong]').count(),6);
+  assert(await bureau.locator('#equipe-indicateurs').isVisible());
+  assert.equal(await bureau.locator('#equipe-mois').getAttribute('aria-pressed'),'true','Ouverture sur le mois');
+  assert.equal(await bureau.locator('.date-mois').count(),30);
+  assert.equal(await bureau.locator('.totaux-equipe strong').first().textContent(),'16h00','Les heures en attente sont exclues');
+  assert.equal(await bureau.locator('.date-mois.ce-jour .numero-mois').textContent(),'15');
+  for(const largeur of [801,930,1024,1141,1366,1440]){
+    await bureau.setViewportSize({width:largeur,height:900});
+    await sansDebordement(bureau,'Mois '+largeur);
+    assert(await bureau.evaluate(()=>document.querySelector('.cases-mois').scrollWidth<=document.querySelector('.cases-mois').clientWidth));
+    for(const sel of ['#adm-prev','#adm-next','#equipe-mois','#equipe-semaine','#mois-actuel','#btn-sortir-adm']){
+      await bureau.locator(sel).click({trial:true,timeout:1800});
+    }
+  }
+  await capture(bureau,'bureau-ordinateur-calendrier');
+  for(const [an,mois,jours] of [[2026,8,31],[2026,2,28],[2025,12,31],[2026,9,30]]){
+    await bureau.selectOption('#adm-choix-mois',String(an*12+mois-1));
+    await bureau.waitForFunction(([an,mois])=>S.mois===mois&&S.annee===an&&chargeSeq===chargeTerminee,[an,mois]);
+    assert.equal(await bureau.locator('.date-mois').count(),jours);
+    assert.equal(await bureau.locator('.cases-mois').evaluate(el=>el.children.length%7),0);
+  }
+  await bureau.click('.ligne-mois[data-fiche="E2"][data-date="2026-09-01"]');
+  assert.match(await bureau.innerText('.ctrl-nom'),/Camille/);
+  assert.match(await bureau.innerText('.ctrl-nom'),/1 septembre/);
+  assert.deepEqual(await bureau.locator('.ctrl-mesures strong').allTextContents(),['8h30','9h30','1h00']);
+  assert(await bureau.evaluate(()=>{
+    const liste=document.querySelector('.ctrl-liste'), selection=liste.querySelector('[aria-pressed=true]');
+    return selection.offsetTop>=liste.scrollTop&&selection.offsetTop+selection.offsetHeight<=liste.scrollTop+liste.clientHeight;
+  }),'La journée sélectionnée est visible dans le volet');
+  await bureau.selectOption('.ctrl-tete select','E1');
+  assert.doesNotMatch(await bureau.innerText('.ctrl-liste'),/Camille/);
+  await bureau.click('[data-ong="equipe"]');
+  await bureau.click('[data-date-semaine="2026-09-15"]');
+  assert.equal(await bureau.locator('#equipe-semaine').getAttribute('aria-pressed'),'true');
+  assert.equal(await bureau.locator('.rail i').count(),6);
+  await bureau.click('[data-plages="2026-09-14"]');
+  assert.match(await bureau.innerText('.plages-equipe h2'),/14 septembre/);
   assert((await nbJoursBO(bureau)) >= 5 && (await nbJoursBO(bureau)) <= 7, 'Tableau hebdomadaire lisible');
   await sansDebordement(bureau, 'Bureau ordinateur');
   await capture(bureau, 'bureau-ordinateur-semaine');
+  await bureau.click('[data-ong="controle"]');
+  for (const [width,height] of [[1366,768],[1440,900],[1280,720]]) {
+    await bureau.setViewportSize({width,height});
+    assert(await bureau.evaluate(()=>document.querySelector('[data-ouvrir-fiche]').getBoundingClientRect().bottom<=innerHeight),'Action accessible sans défilement');
+  }
+  await bureau.setViewportSize({width:1440,height:900});
   assert.match(await bureau.innerText('.ctrl-detail'),/supplémentaires/);
   await bureau.click('[data-interroger]');
   await bureau.fill('[data-question-jour]','À préciser');
@@ -172,9 +206,10 @@ try {
   await bureau.locator('.ctrl-liste button').last().click();
   assert.match(await bureau.innerText('.ctrl-nom'),/Charlie/);
   await bureau.click('[data-lot="0"]');
-  await bureau.click('[data-inspecter]');
+  await bureau.click('[data-ouvrir-fiche]');
   assert(await bureau.isVisible('#voile-jour.ouvert'));
   await bureau.click('#mj-annuler');
+  await bureau.click('[data-ong="equipe"]');
   const periode = await bureau.locator('#equipe-periode').innerText();
   await bureau.locator('#equipe-prev').click();
   assert.notEqual(await bureau.locator('#equipe-periode').innerText(), periode);
@@ -182,13 +217,15 @@ try {
   assert.equal(await bureau.locator('#equipe-periode').innerText(), periode);
   await bureau.locator('#equipe-mois').click();
   assert.equal(await bureau.locator('#equipe-mois').getAttribute('aria-pressed'), 'true');
+  assert.equal(await bureau.locator('.date-mois').count(),30);
+  await bureau.click('#equipe-table');
   assert.equal(await nbJoursBO(bureau), 30, 'Le mois complet reste accessible');
   await capture(bureau, 'bureau-ordinateur-mois');
   await bureau.locator('#adm-next').click();
   await bureau.waitForFunction(() => S.mois === 10 && document.querySelector('.equipe-tableau .cellule[data-jour^="2026-10"]'));
   assert.equal(await nbJoursBO(bureau), 31, 'Le mois suivant affiche toutes ses journées');
-  await bureau.locator('#adm-prev').click();
-  await bureau.waitForFunction(() => S.mois === 9 && document.querySelector('.equipe-tableau .cellule[data-jour^="2026-09"]'));
+  await bureau.click('#mois-actuel');
+  await bureau.waitForFunction(() => S.mois === 9 && document.querySelector('.ce-jour'));
   for (const nom of ['employes', 'export', 'messages', 'journal', 'equipe']) await afficherOngletBO(bureau, nom, false);
   await bureau.locator('#equipe-semaine').click();
   await bureau.locator('.equipe-tableau .emp-lien').first().click();
@@ -213,7 +250,7 @@ try {
     assert.equal(await bureau.locator('.equipe-tableau').isVisible(), largeur === 801, 'Seuil du tableau ordinateur');
   }
   await bureau.setViewportSize({ width: 1440, height: 900 });
-  console.log('✓ Bureau ordinateur : sidebar, cinq sections, semaine par défaut, mois complet et revue conservés');
+  console.log('✓ Bureau ordinateur : mois complet par défaut, contrôle, semaine et revue');
 
   const mobile = await ecran('admin', 390);
   assert.equal(await mobile.locator('#adm-menu').getAttribute('aria-expanded'), 'false');

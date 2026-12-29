@@ -3178,3 +3178,11 @@ Quatre pictogrammes Bootstrap Icons 1.13.1 sous licence MIT sont embarqués loca
 ### Consultation employé simplifiée
 
 Deux entrées, « Mes heures » et « Mes échanges ». La liste reprend toutes les feuilles réellement présentes dans le mois, sans créer de ligne pour les journées absentes. Le calendrier permet de signaler également un oubli. Les plages validées et le total retenu sont visibles directement. Les deux actions, demande de modification et question, envoient un message daté au bureau qui reste seul habilité à changer les heures. Brouillons de questions distincts par mois, effacés à la fermeture de session. Pas de changement de base ni de lien.
+
+### 29 décembre 2026 — Tableau de bord mensuel et contrôle des heures
+
+Le bureau ouvre le mois en cours. Le calendrier sur sept colonnes reprend les feuilles chargées pour le mois. Les jours ouvrés passés sans feuille sont indiqués par un tiret, sans créer de saisie. Les cartes des employés totalisent uniquement les minutes approuvées, déduction faite des refus. Le tableau détaillé conserve le total saisi et l’accès aux journées vides. Les archives restent disponibles sur demande.
+
+Un clic sur les heures ouvre la journée dans « Contrôle des heures ». Le volet se filtre par employé et par état. L’amplitude va du début de la première plage à la fin de la dernière. Les interruptions sont calculées entre les plages, indépendamment des refus. Un clic sur un numéro de jour ouvre la semaine et la chronologie des plages. Une semaine à cheval sur deux mois conserve le découpage par mois des feuilles existantes.
+
+Le sélecteur propose le mois souhaité dans l’année affichée et les deux années voisines. « Ce mois » revient à la période courante selon la date du serveur. Sur téléphone, le bureau garde les fiches par employé. Aucun changement des liens, des droits, des données, de la validation ou de l’espace employé.
