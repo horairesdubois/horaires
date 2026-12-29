@@ -10,9 +10,11 @@ set local request.headers = '{"user-agent":"Test SQL synthétique"}';
 create temp table test_verrou (lib text primary key, id uuid, token uuid) on commit drop;
 insert into test_verrou (lib, id, token) select x, gen_random_uuid(), gen_random_uuid()
 from unnest(array['technicien','autre','admin','compta','demo']) x;
-insert into public.employes (id, prenom, nom, pin_hash, role, demo)
+-- Ce scénario exerce la saisie manuelle. Le pointage temps réel
+-- refuse à juste titre la saisie libre d’une nouvelle journée.
+insert into public.employes (id, prenom, nom, pin_hash, role, demo, pointage_actif)
 select id, 'Test verrou ' || lib, 'SYNTHETIQUE', 'aucun-code-utilisable',
-       case when lib in ('admin','compta') then lib else 'employe' end, lib = 'demo'
+       case when lib in ('admin','compta') then lib else 'employe' end, lib = 'demo', false
 from test_verrou;
 insert into public.sessions (token, employe_id) select token, id from test_verrou;
 

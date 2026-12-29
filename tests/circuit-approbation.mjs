@@ -127,6 +127,7 @@ async function ecran(role, largeur = 390) {
     };
   }, { moi: role === 'admin' ? ADMIN : role === 'compta' ? COMPTA : EMPLOYE, role });
   await page.goto(new URL('../app/index.html', import.meta.url).href);
+  if (role === 'compta') { await page.locator('#v-login').waitFor(); return page; }
   await page.locator(role === 'employe' ? '#v-emp' : '#v-admin').waitFor({ state: 'visible' });
   await page.evaluate(async () => { S.annee = 2026; S.mois = 9; S.auj = '2026-09-10'; await charger(); });
   return page;
@@ -171,11 +172,11 @@ try {
   const employe = await ecran('employe');
   await etatJour(employe, '2026-09-01', /approuvée/i);
   await etatJour(employe, '2026-09-02', /approbation/i);
-  await etatJour(employe, '2026-09-03', /confirmer/i);
+  await etatJour(employe, '2026-09-03', /attente du back office/i);
   await employe.locator('#btn-tout-mois').click();
   assert.match(await employe.locator('#emp-liste [data-jour="2026-09-01"]').innerText(), /approuvée/i);
   assert.match(await employe.locator('#emp-liste [data-jour="2026-09-02"]').innerText(), /approbation/i);
-  assert.match(await employe.locator('#emp-liste [data-jour="2026-09-03"]').innerText(), /confirmer/i);
+  assert.match(await employe.locator('#emp-liste [data-jour="2026-09-03"]').innerText(), /attente du back office/i);
   assert.match(await employe.locator('#carte-mois').innerText(), /approuvée/i);
   assert.match(await employe.locator('#carte-mois').innerText(), /approbation/i);
   await employe.screenshot({ path: new URL('../work/essais/approbation-employe-mobile.png', import.meta.url).pathname,
@@ -224,6 +225,8 @@ try {
   await ouvrir(employe, '2026-09-02');
   assert(!(await employe.locator('#mj-af').isDisabled()), 'Accord : heure modifiable');
   assert(await employe.locator('#mj-save').isVisible(), 'Accord : confirmation disponible');
+  for (const champ of ['mj-md','mj-mf','mj-ad','mj-af']) assert.equal(await employe.inputValue('#'+champ),'','Les heures en attente sont masquées');
+  await employe.locator('#mj-defaut').click();
   await employe.locator('#mj-af').fill('17:30');
   await employe.locator('#mj-rem').fill('Dépannage HD-TEST terminé à 17 h 30.');
   await employe.locator('#mj-save').click();
@@ -339,7 +342,9 @@ try {
   await bureau.locator('#mj-annuler').click();
   console.log('✓ Matin, après-midi et journée à zéro sauvegardés sur téléphone');
   const compta = await ecran('compta', 1440);
-  assert(!(await compta.locator('#mj-approuver').isVisible()), 'La fiduciaire reste en lecture seule');
+  assert.equal(await compta.evaluate(()=>localStorage.getItem('hor_token')),null);
+  assert(!(await compta.locator('#v-admin').isVisible()), 'Ancienne session comptable fermée');
+  assert(!(await compta.locator('#mj-approuver').isVisible()), 'Aucune approbation par la comptabilité');
   assert.deepEqual(erreursJS, [], 'Aucune erreur JavaScript');
   assert.deepEqual(serveur.inconnus, [], 'Tous les appels restent dans le simulateur');
   console.log('✓ Bureau ordinateur et fiduciaire ; aucune API réelle appelée, aucune erreur JavaScript');

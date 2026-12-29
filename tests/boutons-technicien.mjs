@@ -5,7 +5,7 @@ const D={id:'D1',prenom:'Démo',nom:'',metier:"Compte d'essai",role:'employe',ac
   matin_debut_def:'08:00',matin_fin_def:'12:00',apm_debut_def:'13:00',apm_fin_def:'17:00'};
 const P=(j,md,mf,ad,af,o)=>({id:j,employe_id:'D1',jour:j,matin_type:'travail',matin_debut:md,matin_fin:mf,
   apm_type:'travail',apm_debut:ad,apm_fin:af,remarque:'',approuve:!!(o&&o.app),
-  confirme:!(o&&o.conf===false),saisi_par:'D1'});
+  demande_etat:o?.conf===false?"accordee":null,confirme:!(o&&o.conf===false),saisi_par:'D1'});
 const PTG=[P('2026-09-01','08:00','12:00','13:00','17:00',{app:true}),
            P('2026-09-02','08:00','12:00','13:00','17:30',{}),
            P('2026-09-04','07:00','12:00','13:00','18:00',{conf:false})];
@@ -98,7 +98,7 @@ const dansModale = async (nom, sel) => {
 await pg.evaluate(()=>{document.getElementById('voile-jour').classList.remove('ouvert');
   S.jourSel='2026-09-04';renderEmp();ouvrirJour(S.moi.id,'2026-09-04');});
 await pg.waitForTimeout(350);
-console.log('  (le 4 est saisi 07:00–18:00, donc différent de l’horaire type)');
+console.log('  (le 4 est rouvert, les heures doivent être ressaisies)');
 await dansModale('Journée type', '#mj-defaut');
 console.log('     champs après appui :', await pg.evaluate(()=>['mj-md','mj-mf','mj-ad','mj-af']
    .map(i=>document.getElementById(i).value).join(' · ')));

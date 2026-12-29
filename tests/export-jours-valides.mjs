@@ -27,17 +27,17 @@ try {
  const lignes=f.wb.Sheets.Alex.lignes.filter(r=>/^\d{2}\.\d{2}\.2026$/.test(r[0]?.v));
  assert.deepEqual(lignes.map(r=>r[0].v),['01.10.2026','08.10.2026']);
  const recap=f.wb.Sheets[f.wb.SheetNames[0]].lignes[5].map(c=>c?.v);
- assert.equal(recap[3],'16:00');assert.equal(recap[5],process.env.HORAIRES_DUES_ATTENDUES||'16:48');assert.equal(recap.at(-2),'15:00');assert.equal(recap.at(-1),'1:00');
+ assert.equal(recap[3],'16:00');assert.equal(recap[5],'16:00' /* deux jeudis de 8 h, le complément hebdomadaire est affecté au premier jour ouvré */);assert.equal(recap.at(-2),'15:00');assert.equal(recap.at(-1),'1:00');
  const details=f.wb.Sheets['Détail des pointages'].lignes.slice(1);
  assert.deepEqual([...new Set(details.map(r=>r[1]))],['2026-10-01','2026-10-08']);
  assert.equal(await pg.evaluate(()=>JSON.stringify(S.pointages)),avant);
  await pg.evaluate(()=>essai.vide=true);await pg.locator('#btn-export').click();await pg.waitForFunction(()=>!document.getElementById('btn-export').disabled);
  assert.equal(await pg.evaluate(()=>essai.fichiers.length),1);
  assert.match(await pg.locator('#toast').innerText(),/Aucune journée validée/);
- await pg.evaluate(()=>{essai.vide=false;S.moi.role='compta';S.lecture=true;renderExport();});
+ await pg.evaluate(()=>{essai.vide=false;renderExport();});
  await pg.locator('#btn-export').click();await pg.waitForFunction(()=>essai.fichiers.length===2);
  await pg.setViewportSize({width:390,height:664});
  assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  assert.deepEqual(erreurs,[]);
- console.log('✓ Mois incomplet : jours validés seuls, totaux limités, détails filtrés, refus conservés, écran intact, sélection vide, fiduciaire et mobile');
+ console.log('✓ Mois incomplet : jours validés seuls, totaux limités, détails filtrés, refus conservés, écran intact, sélection vide et mobile');
 } finally {await nav.close();}

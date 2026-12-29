@@ -13,7 +13,7 @@ begin
  select * into p from public.pointages where employe_id=e and jour=j;
  assert jsonb_array_length(p.pointe_evenements)=1,'un seul événement';
  begin perform public.admin_approuver(atok,e,extract(year from j)::int,extract(month from j)::int,j,true); raise exception 'test approbation attendait refus'; exception when raise_exception then assert sqlerrm like '%Terminez%',sqlerrm; end;
- r:=public.pointage_lire(ct,j,e); assert (r->>'ok')::boolean and r->'corrections'='[]'::jsonb,'compta lit les heures sans historique des corrections';
+ r:=public.pointage_lire(ct,j,e); assert not (r->>'ok')::boolean,'accès comptabilité retiré';
  r:=public.pointage_lire(et,j,a); assert not (r->>'ok')::boolean,'pas de lecture autre employé';
  ev:=jsonb_build_array(
   jsonb_build_object('action','debut','at',(j+time '01:00') at time zone 'Europe/Zurich'),
@@ -44,12 +44,12 @@ begin
  r:=public._pointe_analyser(j,jsonb_build_array(ev->0,ev->1,jsonb_build_object('action','fin','at',(j+time '03:30') at time zone 'Europe/Zurich')));assert r->>'etat'='termine';assert r->'segments'='[[60,180]]'::jsonb,'fin pendant pause';
  assert not has_function_privilege('anon','public._pointe_ecrire(uuid,date,jsonb,uuid)','execute'),'helper inaccessible';
  assert not has_table_privilege('anon','public.pointage_corrections','select'),'table inaccessible';
- r:=public.pointage_exporter(et,extract(year from j)::int,extract(month from j)::int,array[e]);assert not (r->>'ok')::boolean,'export réservé admin et compta';
- r:=public.pointage_exporter(ct,extract(year from j)::int,extract(month from j)::int,array[e]);assert (r->>'ok')::boolean;assert jsonb_array_length(r->'pointages')=1;
+ r:=public.pointage_exporter(et,extract(year from j)::int,extract(month from j)::int,array[e]);assert not (r->>'ok')::boolean,'export réservé admin';
+ r:=public.pointage_exporter(atok,extract(year from j)::int,extract(month from j)::int,array[e]);assert (r->>'ok')::boolean;assert jsonb_array_length(r->'pointages')=1;
  ev2:='[{"action":"debut","heure":"01:00:17"},{"action":"fin","heure":"08:45:38"}]';req:=gen_random_uuid();
  r:=public.pointage_corriger(et,j,ev2,'Correction avec les heures du téléphone',p.pointe_version,req);assert (r->>'ok')::boolean,r::text;demande:=(r->>'id')::uuid;
  r:=public.pointage_corriger(et,j,ev2,'Correction avec les heures du téléphone',p.pointe_version,req);assert (r->>'ok')::boolean,'rejeu heures locales';
- r:=public.pointage_exporter(ct,extract(year from j)::int,extract(month from j)::int,array[e]);assert not (r->>'ok')::boolean,'export bloqué correction';
+ r:=public.pointage_exporter(atok,extract(year from j)::int,extract(month from j)::int,array[e]);assert not (r->>'ok')::boolean,'export bloqué correction';
  r:=public.pointage_decider(atok,demande,false,'Heures à vérifier');assert (r->>'ok')::boolean;
  r:=public._pointe_analyser(date '2026-03-29','[{"action":"debut","at":"2026-03-29T01:30:00+01:00"},{"action":"fin","at":"2026-03-29T03:30:00+02:00"}]');assert r->'segments'='[[90,120],[180,210]]'::jsonb,'changement heure été';
  r:=public._pointe_analyser(date '2025-10-26','[{"action":"debut","at":"2025-10-26T01:30:00+02:00"},{"action":"fin","at":"2025-10-26T03:30:00+01:00"}]');assert r->'segments'='[[90,180],[120,210]]'::jsonb,'changement heure hiver';

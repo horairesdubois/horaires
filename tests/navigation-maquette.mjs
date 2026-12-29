@@ -54,6 +54,7 @@ async function ecran(role, largeur) {
     };
   }, { role, ADMIN, COMPTA, EMPLOYES, POINTAGES, LOGO });
   await pg.goto(new URL('../app/index.html', import.meta.url).href);
+  if (role === 'compta') { await pg.locator('#v-login').waitFor(); return pg; }
   await pg.locator(role === 'employe' ? '#v-emp' : '#v-admin').waitFor({ state: 'visible' });
   await pg.waitForFunction(() => S.marqueChargee);
   return pg;
@@ -237,8 +238,10 @@ try {
   console.log('✓ Bureau mobile : menu tactile complet, fiches d’équipe et contrôle des journées accessibles');
 
   const compta = await ecran('compta', 1440);
+  assert.equal(await compta.evaluate(()=>localStorage.getItem('hor_token')),null);
+  assert(!(await compta.locator('#v-admin').isVisible()), 'Ancienne session comptable fermée');
   assert(!(await compta.locator('#ong-btn-journal').isVisible()), 'La refonte ne montre pas le journal à la fiduciaire');
-  assert(!(await compta.locator('#mj-approuver').isVisible()), 'La fiduciaire reste en consultation');
+  assert(!(await compta.locator('#mj-approuver').isVisible()), 'Aucune action comptable');
   for (const ctx of contexts) for (const page of ctx.pages()) {
     const ecritures = await page.evaluate(() => window.__appels.filter(a => /^(enregistrer_jour|admin_enregistrer_jour|supprimer_jour|admin_supprimer_jour|admin_approuver)$/.test(a.nom)));
     assert.deepEqual(ecritures, [], 'Naviguer ne modifie aucune feuille de temps');
