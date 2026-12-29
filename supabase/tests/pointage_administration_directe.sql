@@ -20,7 +20,7 @@ begin
  select * into p from public.pointages where employe_id=e and jour=j;
  assert public._pointe_total(p)=450 and not p.approuve and p.minutes_refusees=0,'recorrection et invalidation ancienne validation';
  r:=public.admin_decider_heures(atok,e,j,450,'',md5(row_to_json(p)::text));assert (r->>'ok')::boolean,r::text;
- r:=public.pointage_exporter(ct,2026,10,array[e]);assert (r->>'ok')::boolean,r::text;
+ r:=public.pointage_exporter(atok,2026,10,array[e]);assert (r->>'ok')::boolean,r::text;
  assert r->'pointages'->0->'pointe_evenements'->3->>'at' like '%14:30:38%','export heure corrigée UTC';
  r:=public.pointage_corriger(et,j,ev,'Demande du technicien',3,gen_random_uuid(),e);assert (r->>'ok')::boolean,r::text;dem:=(r->>'id')::uuid;
  r:=public.admin_pointage_enregistrer(atok,j,'[{"action":"fin","heure":"09:00"}]','',3,gen_random_uuid(),e);assert not (r->>'ok')::boolean,'ordre invalide rejeté';

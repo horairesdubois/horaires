@@ -71,7 +71,7 @@ async function stable(pg, sels, action, n=12){
 }
 try{
  for(const largeur of [320,390,768,1280,1440]){
-  for(const role of ['admin','compta','employe']){
+  for(const role of ['admin','employe']){
    console.log('Vérification '+role+' '+largeur);
    const pg=await ecran(role,largeur);
    const emp=role==='employe',prefixe=emp?'emp':'adm';
@@ -90,7 +90,7 @@ try{
    assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Débordement '+role+' '+largeur);
    await pg.close();
   }
-  console.log('Flèches stables : trois rôles, mois et semaines, '+largeur+' px : OK');
+  console.log('Flèches stables : deux rôles, mois et semaines, '+largeur+' px : OK');
  }
  assert.deepEqual(erreurs,[]);
 }finally{for(const ctx of contexts)await ctx.close();await navigateur.close();}

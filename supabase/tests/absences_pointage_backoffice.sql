@@ -28,7 +28,7 @@ begin
  assert exists(select 1 from public.journal where acteur_id=a and detail->'origine'->0->>'action'='debut'),'pointages originaux dans historique';
  select * into p from public.pointages where employe_id=e and jour=j;
  r:=public.admin_decider_heures(atok,e,j,0,'',md5(row_to_json(p)::text));assert (r->>'ok')::boolean,r::text;
- r:=public.pointage_exporter_valides(ct,2026,10,array[e]);assert (r->>'ok')::boolean,r::text;
+ r:=public.pointage_exporter_valides(atok,2026,10,array[e]);assert (r->>'ok')::boolean,r::text;
  assert r->'pointages'->0->>'matin_type'='accident','absence validée exportable';
  -- Le travail de la moitié restante pourra démarrer normalement aujourd'hui.
  r:=public.admin_enregistrer_absence(atok,e,(clock_timestamp() at time zone 'Europe/Zurich')::date,'vacances','travail','[]','',null,gen_random_uuid());assert (r->>'ok')::boolean,r::text;

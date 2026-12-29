@@ -113,6 +113,9 @@ async function ouvrir(role) {
   await pg.waitForTimeout(400);
   const q = await pg.locator('#mj-demande').innerText();
   console.log('\n5. question visible sur la journée :', JSON.stringify(q.replace(/\s+/g, ' ').slice(0, 80)) + '…');
+  await pg.locator('#mj-defaut').click();
+  await pg.locator('#mj-md').fill('07:00');
+  await pg.locator('#mj-af').fill('18:00');
   const alerte = await pg.locator('#mj-sup-alerte').isVisible();
   const txtAlerte = await pg.locator('#mj-sup-alerte').innerText();
   console.log('6. avertissement heures en plus    :', alerte ? JSON.stringify(txtAlerte.replace(/\s+/g,' ')) : 'INVISIBLE');

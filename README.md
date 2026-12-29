@@ -1,8 +1,8 @@
 # ⏱️ Horaires
 
 Feuilles de temps d'une entreprise de dépannage genevoise : les techniciens
-saisissent leurs journées depuis leur téléphone, le back office les valide, la
-fiduciaire exporte.
+saisissent leurs journées depuis leur téléphone, le back office les valide et exporte les jours approuvés.
+Les comptes désactivés conservent leur historique. L’accès comptabilité a été retiré.
 
 **En production** → <https://horairesdubois.github.io/horaires/>
 

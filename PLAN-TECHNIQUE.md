@@ -3122,3 +3122,47 @@ pg_cron ni le changement 8h24 resté hors périmètre), transaction de tests ann
 parcours Playwright simulé avec/sans pointages, conservation des secondes,
 absence future, conflit et écrans 320–1280 px. Migration non appliquée au projet
 distant ; interface non publiée. Aperçus préparés pour validation visuelle.
+
+## 2026-12-29 — Retrait des accès et contrôles des feuilles de temps
+
+### Spécifier
+
+Deux rôles restent utilisables, employé et administrateur. Un départ désactive
+le compte et préserve les feuilles, le journal et les messages. Les changements
+individuels restent hors dépôt. La migration de retrait du rôle comptable ferme
+sa fonction de lecture, refuse les anciens jetons et empêche la création ou la
+conversion vers ce rôle. Les fonctions de connexion et les liens restent identiques.
+
+### Superviser
+
+Le bureau compte les techniciens actifs. Il peut afficher les feuilles archivées
+de la période et repérer les journées à contrôler, sans fausse alerte sur les jours
+vides. Les exports historiques restent possibles. Les comptes désactivés n’ont
+plus de lien dans les données envoyées au navigateur. Une réactivation explicite
+rendrait le lien personnel existant utilisable.
+
+Les nouveaux techniciens utilisent le lien personnel. Le PIN désactivé n’est plus
+demandé lors de leur création. Le formulaire du bureau accepte désormais les dix
+chiffres déjà prévus côté serveur. La fiche charge la branche CCT enregistrée.
+Le calcul contractuel ne change pas.
+
+Les brouillons du bureau restent en mémoire dans la page, séparés par destinataire
+et par mois. Les réponses tardives du journal et des fils sont ignorées. Les heures
+et remarques non approuvées restent masquées. Après déblocage d’une saisie manuelle,
+le technicien ressaisit sa journée complète. Une journée pointée suit son circuit
+de correction habituel.
+
+### Inspecter
+
+Construire avec python3 scripts/publier_page.py avant npm test. Le script calcule
+l’empreinte du JavaScript après insertion de la configuration publique. Si le
+module Excel change, comparer les octets du paquet et du CDN, mettre à jour son
+empreinte et la source autorisée, puis tester avec HORAIRES_MODULE_XLSX.
+L’essai acces-archives.mjs intercepte le réseau, ouvre la page compilée et vérifie
+les liens fictifs, les archives, les messages et la déconnexion. Le scénario
+retrait_acces.sql est réservé à une base de test vide. Les scénarios de saisie
+manuelle utilisent explicitement des comptes sans pointage temps réel.
+
+Les routines SQL exposées intentionnellement continuent de nécessiter un
+contrôle de rôle et de session. Les anciens scénarios de consultation comptable
+sont historiques. Ne pas rétablir cet accès pour les faire fonctionner.

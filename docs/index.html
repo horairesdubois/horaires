@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://ijfkttmezryvbjsuysbl.supabase.co; script-src 'sha256-kqXAXiiwMhTd6X6BupT86rc3AnwD7g72hKImFB386x0=' https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#013384">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -463,7 +465,11 @@ table.grille{border-collapse:collapse;width:100%;background:var(--carte);border-
 .pill.att{background:#fef3c7;color:#92400e}
 .emp-carte{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .emp-carte .nom{font-weight:700}
-.emp-carte.inactif{opacity:.55}
+.emp-actions{display:flex;gap:8px;flex-wrap:wrap}
+.emp-carte .nom{overflow-wrap:anywhere}
+.archives{margin:10px 0 16px;color:#41516a}
+.archives summary{cursor:pointer;font-weight:600;padding:12px 0}
+@media(max-width:580px){.emp-carte{flex-direction:column;align-items:stretch}.emp-actions .btn{flex:1;padding:10px 6px;font-size:14px;min-height:44px}}
 .exp-choix{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .exp-choix label{display:flex;align-items:center;gap:10px;font-weight:500}
 .exp-choix input{width:20px;height:20px}
@@ -493,6 +499,9 @@ table.grille{border-collapse:collapse;width:100%;background:var(--carte);border-
   text-decoration:underline;margin-left:8px;padding:0}
 .bulle.moi .lien-jour{background:rgba(255,255,255,.9)}
 .msg-jour{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.msg-jour{margin-bottom:14px}
+#ong-employes .centre{margin-top:12px}
+.fils button[data-fil]{min-height:40px}
 .msg-jour label{font-size:12.5px;color:var(--gris);font-weight:600}
 .msg-jour input{border:1px solid var(--ligne);border-radius:9px;padding:7px 10px;font-size:14px}
 .msg-jour button{border:1px solid var(--ligne);border-radius:9px;padding:7px 11px;color:var(--gris);
@@ -506,7 +515,9 @@ table.grille{border-collapse:collapse;width:100%;background:var(--carte);border-
 
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120%);
   background:#0f172a;color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;transition:transform .25s;z-index:99;max-width:92vw;text-align:center}
-#toast.vu{transform:translateX(-50%) translateY(0)}
+#toast{pointer-events:none;width:max-content}
+#v-emp:not([hidden]) ~ #toast{bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 90px + env(safe-area-inset-bottom)))}
+#toast.vu,#v-emp:not([hidden]) ~ #toast.vu{transform:translateX(-50%) translateY(0)}
 .centre{text-align:center}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -798,6 +809,7 @@ table.grille{border-collapse:collapse;width:100%;background:var(--carte);border-
 .pointe-heure-ligne .btn{padding:12px;font-size:14px;flex-shrink:0}
 .pointe-saisie .pointe-suite{font-weight:600;color:var(--texte);text-align:left}
 .revue-controle .pointe-edition{grid-template-columns:minmax(0,1fr) 44px;padding:12px 0;border-bottom:1px solid var(--ligne)}.revue-controle .pointe-edition select{grid-column:1}.revue-controle .pointe-edition input{grid-column:1;grid-row:2;border:1px solid var(--ligne);border-radius:10px;padding:12px}.revue-controle .pointe-edition button{grid-column:2;grid-row:2;min-height:44px}
+#voile-jour.attente-manuelle :is(.demi,.mj-liens,#mj-rem,#mj-total,#mj-sup-alerte){display:none!important}
 </style>
 <style>
 .revue-navigation{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:12px 0}.revue-navigation span{text-align:center;font-weight:600}.revue-navigation small{display:block;font-size:12px;font-weight:400;color:var(--gris)}.revue-navigation .btn{min-width:44px;min-height:44px;padding:10px}.revue-employe{font-weight:600}.revue-etapes{display:flex;gap:8px;margin:16px 0}.revue-etapes .btn{flex:1;white-space:normal;font-size:14px}.revue-etapes [aria-pressed=true]{background:var(--bleu);color:white}.revue-question textarea,.revue-validation textarea{display:block;width:100%;min-height:90px;padding:12px;border:1px solid var(--ligne);border-radius:10px;font:inherit;font-size:16px;margin:8px 0}.revue-validation{border-top:1px solid var(--ligne);margin-top:20px;padding-top:16px}.revue-validation summary,.revue-avance summary{padding:14px 0;min-height:44px;color:var(--bleu);cursor:pointer}.revue-validation .btn{margin-top:14px;white-space:normal}.revue-controle .pointe-saisie{background:transparent;padding:0}.revue-controle .pointe-etape .btn{font-size:14px;white-space:normal}.revue-controle [hidden],.revue-question[hidden]{display:none!important}.revue-indicateurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.revue-indicateurs span{background:var(--fond);padding:12px;border-radius:10px;font-size:13px}.revue-indicateurs b{display:block;font-size:22px;color:var(--bleu)}.revue-tendance{margin:24px 0}.revue-semaine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:14px 0;font-size:13px}.revue-barre{grid-column:1/-1;height:9px;background:var(--ligne);border-radius:5px;overflow:hidden}.revue-barre i{display:block;height:100%;background:var(--bleu)}.pointe-dialogue input,.pointe-dialogue label{min-width:0;max-width:100%}.pointe-dialogue .decision-duree{display:flex;gap:12px}.pointe-dialogue .decision-duree input{display:block;width:100%;font-size:16px;padding:10px}.revue-question{margin:16px 0}.pointe-dialogue{overscroll-behavior:contain;padding-bottom:max(24px,env(safe-area-inset-bottom))}
@@ -836,10 +848,10 @@ html{scrollbar-gutter:stable}
 <div id="v-login" class="vue" hidden>
   <div class="logo">⏱️</div>
   <h1>Horaires</h1>
-  <div class="sous">Accès réservé au back office</div>
-  <div class="muet" style="margin:-18px 0 22px">Techniciens et fiduciaire : ouvrez votre <b>lien personnel</b>, aucun code n’est nécessaire.</div>
+  <div class="sous">Connexion du back office par code PIN</div>
+  <div class="muet" style="margin:-18px 0 22px">Pour pointer, ouvrez votre <b>lien personnel</b>. Aucun code n’est nécessaire.</div>
   <div class="pin-aff" id="pin-aff"></div>
-  <div id="login-err"></div>
+  <div id="login-err" role="alert"></div>
   <div class="pave" id="pave"></div>
   <button class="btn large" id="btn-login" disabled>Se connecter</button>
 </div>
@@ -936,7 +948,7 @@ html{scrollbar-gutter:stable}
       <button data-ong="employes"><span data-icone="users"></span>Employés</button>
       <button data-ong="export"><span data-icone="download"></span>Exporter</button>
       <button data-ong="messages" id="ong-btn-messages"><span data-icone="message-circle"></span>Questions</button>
-      <button data-ong="journal" id="ong-btn-journal"><span data-icone="list-check"></span>Logs</button>
+      <button data-ong="journal" id="ong-btn-journal"><span data-icone="list-check"></span>Journal</button>
     </nav>
     <div class="adm-sidebar-pied"><span id="adm-entreprise"></span><span id="adm-role-nav">Back Office</span></div>
   </aside>
@@ -1134,11 +1146,6 @@ html{scrollbar-gutter:stable}
     <input type="text" id="me-nom" maxlength="60">
     <label class="lbl">Métier</label>
     <input type="text" id="me-metier" maxlength="60" placeholder="Sanitaire, Vitrerie…">
-    <label class="lbl">Type d’accès</label>
-    <select id="me-role">
-      <option value="employe">Employé — saisit ses heures</option>
-      <option value="compta">Fiduciaire / comptable — consulte et exporte</option>
-    </select>
     <div id="me-champs-emp">
       <label class="lbl">Convention collective (majorations des heures supplémentaires)</label>
       <select id="me-cct">
@@ -1153,8 +1160,9 @@ html{scrollbar-gutter:stable}
         <div class="champ-h"><label>A-midi</label><input type="time" id="me-ad"><span class="muet">→</span><input type="time" id="me-af"></div>
       </div>
     </div>
-    <label class="lbl">Nouveau code PIN (6 à 10 chiffres — laisser vide pour ne pas changer)</label>
-    <input type="password" id="me-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••••" autocomplete="new-password">
+    <div id="me-code"><label for="me-pin" class="lbl">Nouveau code PIN (6 à 10 chiffres — laisser vide pour ne pas changer)</label>
+    <input type="password" id="me-pin" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="••••••" autocomplete="new-password"></div>
+    <p id="me-info" class="muet">L’employé se connecte avec son lien personnel. Vous pourrez le copier après l’enregistrement.</p>
     <div class="exp-choix" style="margin:4px 0 10px"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="me-actif" checked> Actif (peut se connecter)</label></div>
     <div class="actions">
       <button class="btn sec" id="me-regen" hidden>🔗 Régénérer le lien personnel</button>
@@ -1166,7 +1174,7 @@ html{scrollbar-gutter:stable}
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
 'use strict';
@@ -1412,7 +1420,8 @@ async function rpc(fn, args) {
   } catch (e) { throw new Error('Pas de connexion internet'); }
   let j = null;
   try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error((j && (j.message || j.hint)) || 'Erreur serveur (' + r.status + ')');
+  if (!r.ok) throw new Error(r.status===429 ? 'Trop de demandes. Réessayez dans une minute.' :
+    (r.status>=500 ? 'Serveur momentanément indisponible. Réessayez.' : 'Demande refusée ('+r.status+'). Actualisez la page.'));
   return j;
 }
 
@@ -1457,10 +1466,17 @@ const COFFRE = {
   }
 };
 
+function profilLocal() {
+  try {
+    const profil = JSON.parse(COFFRE.lire('hor_moi'));
+    return ['admin', 'employe'].includes(profil?.role) ? profil : null;
+  } catch { return null; }
+}
+
 /* ---------- État ---------- */
 const S = {
   token: COFFRE.lire('hor_token') || null,
-  moi: JSON.parse(COFFRE.lire('hor_moi') || 'null'),
+  moi: profilLocal(),
   annee: new Date().getFullYear(),
   mois: new Date().getMonth() + 1,
   pointages: [], employes: [], entreprise: '',
@@ -1468,7 +1484,7 @@ const S = {
   msgJour: null, msgEdit: null, autresMois: [], filViser: false,
   jrJours: 14, jrQui: null, journal: [], jrActeurs: [],
   jourSel: null, moisDeplie: false, qOuvert: false,
-  // Accès fiduciaire : consultation seule, et fil de questions du mois.
+  // Les comptes archivés restent consultables pour les périodes déjà saisies.
   lecture: false, msgNonLus: 0, messages: [], msgCharges: false,
   filMsg: null, fils: [], retards: [], detMsgs: [], detEmp: null, detCharge: null,
   // Repli volontaire sur une date impossible : si le paramètre manque,
@@ -1482,13 +1498,24 @@ function ptgMap() {
   for (const p of S.pointages) { (m[p.employe_id] = m[p.employe_id] || {})[p.jour] = p; }
   return m;
 }
-function sessionPerdue() {
+function effacerSession() {
   COFFRE.vider();
   S.token = null; S.moi = null; S.lecture = false;
   $('voile-jour').classList.remove('ouvert');
   $('voile-emp').classList.remove('ouvert');
   $('voile-det').classList.remove('ouvert');
+  Object.assign(S, {employes:[], pointages:[], messages:[], fils:[], filMsg:null, msgEdit:null,
+    msgJour:null, msgCharges:false, autresMois:[], journal:[], jrActeurs:[], retards:[],
+    pointageDemandes:[], detEmp:null, detCharge:null, detMsgs:[], ongletAdmin:'equipe',
+    vueEmp:'aujourdhui', jourSel:null, qOuvert:false, archives:false, filViser:false});
+  brouillons.clear(); envoisFil.clear(); lectureFil++;
+  REVUE_QUESTIONS.brouillons.clear(); REVUE_QUESTIONS.envois.clear();
+  for (const id of ['ong-messages','ong-employes','ong-equipe','ong-export','ong-journal','emp-msg-fil','det-liste','pointe-contenu']) $(id).replaceChildren();
+  $('emp-msg-texte').value = ''; $('me-pin').value = ''; pinBuf = ''; renderPin();
   montrer('login');
+}
+function sessionPerdue() {
+  effacerSession();
   const cle = cleDansUrl();
   if (cle && !cleEssayee) { connexionParCle(cle); return; }
   toast('Session expirée, reconnectez-vous');
@@ -1513,12 +1540,12 @@ function initLogin() {
     const t = b.dataset.t;
     if (t === '⌫') pinBuf = pinBuf.slice(0, -1);
     else if (t === 'C') pinBuf = '';
-    else if (pinBuf.length < 8) pinBuf += t;
+    else if (pinBuf.length < 10) pinBuf += t;
     renderPin();
   });
   document.addEventListener('keydown', e => {
     if ($('v-login').hidden) return;
-    if (/^[0-9]$/.test(e.key) && pinBuf.length < 8) { pinBuf += e.key; renderPin(); }
+    if (/^[0-9]$/.test(e.key) && pinBuf.length < 10) { pinBuf += e.key; renderPin(); }
     else if (e.key === 'Backspace') { pinBuf = pinBuf.slice(0, -1); renderPin(); }
     else if (e.key === 'Enter' && pinBuf.length >= 4) connexion();
   });
@@ -1578,8 +1605,7 @@ function cleDansUrl() {
 function estApercu() { return /[#&]apercu=1/.test(location.hash || ''); }
 async function deconnexion() {
   try { await rpc('deconnexion', { p_token: S.token }); } catch (e) {}
-  COFFRE.vider();
-  S.token = null; S.moi = null; montrer('login');
+  effacerSession();
 }
 
 /* ---------- Marque de l'entreprise ---------- */
@@ -1625,27 +1651,29 @@ let chargeSeq = 0, chargeTerminee = 0;
 async function charger() {
   const seq = ++chargeSeq;
   try {
-    if (S.moi.role === 'admin' || S.moi.role === 'compta') {
-      const compta = S.moi.role === 'compta';
-      const res = await rpc(compta ? 'compta_donnees' : 'admin_donnees',
+    if (!['admin','employe'].includes(S.moi?.role)) return effacerSession();
+    if (S.moi.role === 'admin') {
+      const res = await rpc('admin_donnees',
         { p_token: S.token, p_annee: S.annee, p_mois: S.mois });
       if (seq !== chargeSeq) return;
       if (!res.ok) { if (res.erreur === 'session') return sessionPerdue(); toast(res.erreur); return; }
       // Le compte de simulation retiré ne figure plus dans les écrans métier.
-      S.employes = res.employes.filter(e => !e.demo);
+      S.employes = res.employes.filter(e => !e.demo && e.role !== 'compta');
+      if (!S.filMsg || !S.employes.some(e => e.id === S.filMsg && e.role === 'employe')) {
+        S.filMsg = S.employes.find(e => e.actif && e.role === 'employe')?.id || null;
+      }
       const idsDemo = new Set(res.employes.filter(e => e.demo).map(e => e.id));
       S.pointages = res.pointages.filter(p => !idsDemo.has(p.employe_id)); S.entreprise = res.entreprise || '';
-      S.lecture = compta; S.pointageDemandes = res.pointage_demandes || [];
+      S.lecture = false; S.pointageDemandes = res.pointage_demandes || [];
       S.msgNonLus = res.msg_non_lus || 0;
       // Date de Genève renvoyée par le serveur : « vu aujourd'hui » ne doit pas
       // dépendre du réglage de l'appareil qui consulte.
       S.auj = res.aujourdhui || aujourdhui();
       S.depuis = res.tracabilite_depuis || '9999-12-31';
-      if (compta && res.moi) { S.moi = res.moi; COFFRE.majMoi(S.moi); }
       chargeTerminee = seq;
       montrer('admin'); renderAdmin(); chargerMarque();
-      if (!compta) chargerRetards();
-      if (S.ongletAdmin === 'messages') chargerMessages();
+      chargerRetards();
+      if (S.ongletAdmin === 'messages' && S.msgCharges) chargerMessages();
     } else {
       const res = await rpc('mes_pointages', { p_token: S.token, p_annee: S.annee, p_mois: S.mois });
       if (seq !== chargeSeq) return;
@@ -1662,6 +1690,7 @@ function moisNav(delta) {
   S.mois += delta;
   if (S.mois > 12) { S.mois = 1; S.annee++; }
   if (S.mois < 1) { S.mois = 12; S.annee--; }
+  S.msgJour=null; S.msgEdit=null; S.archives=false;
   S.jourSel = null; S.moisDeplie = false;   // le mois change, le jour choisi aussi
   S.messages = []; S.msgCharges = false; // chaque mois a son propre fil de questions
   S.detMsgs = []; S.detCharge = null;    // le fil chargé ne vaut que pour son mois
@@ -1760,14 +1789,14 @@ function empChangerVue(vue) {
 /* L'état d'une journée en un mot. La bande et la carte disent tous deux la même
    chose : sans cela, un point de couleur reste une devinette. */
 function etatJour(p, iso, js, auj) {
-  if(p && !p.approuve)return 'confirme';
+
   if(p?.pointe_attente)return 'correction';
   if(p?.pointe_etat==='travail')return 'en_cours';
   if(p?.pointe_etat==='pause')return 'pause';
   if (p && p.approuve && minutesRefusees(p)) return 'partiel';
   if (p && p.approuve) return 'valide';
   if (p && p.confirme) return 'confirme';
-  if (p) return 'attente';                       // posée, pas encore confirmée par lui
+  if (p) return p.demande_etat === 'accordee' ? 'rouverte' : 'attente';
   if (ferieGE(iso)) return 'ferie';
   if (js === 0 || js === 6) return 'weekend';
   if (iso > auj) return 'futur';
@@ -1782,14 +1811,15 @@ function etatJour(p, iso, js, auj) {
      vert  = approuvée
    Une journée préparée par le back office attend encore la confirmation du
    collaborateur ; elle se distingue des journées déjà envoyées au contrôle. */
-const MARQUE = { en_cours:'attente', pause:'attente', correction:'attente', partiel:'ok', valide: 'ok', confirme: 'attente', attente: 'vide',
+const MARQUE = { en_cours:'attente', pause:'attente', correction:'attente', partiel:'ok', valide: 'ok', confirme: 'attente', attente: 'attente', rouverte: 'vide',
                  manquant: 'vide', aujourdhui: 'vide' };
 const ETAT_LIB = {
   en_cours:['Pointage en cours','attente'], pause:['En pause','attente'], correction:['Correction en attente','attente'],
   partiel: ['Approuvée avec heures refusées', 'ok'],
   valide:   ['Approuvée', 'ok'],
-  confirme: ['En attente', 'attente'],
-  attente:  ['À confirmer', 'vide'],
+  confirme: ['En attente d’approbation', 'attente'],
+  attente:  ['En attente du back office', 'attente'],
+  rouverte: ['Correction autorisée', 'attente'],
   manquant: ['À saisir', 'vide'],
   aujourdhui: ['À saisir', 'vide'],
   ferie:    ['Jour férié', ''],
@@ -1862,9 +1892,9 @@ function renderJourSel(map, auj) {
     $(id).hidden = !!enAttente;
   }
   const btn = $('btn-pointer');
-  btn.hidden = !['attente', 'manquant', 'aujourdhui'].includes(e);
+  btn.hidden = !['manquant', 'aujourdhui'].includes(e);
   btn.disabled = false;
-  btn.textContent = e === 'attente' ? 'Confirmer cette journée' : 'Enregistrer l’horaire normal';
+  btn.textContent = 'Enregistrer l’horaire normal';
   btn.onclick = () => enregistrerJourneeType(iso);
   const verrou = p && (p.confirme || p.approuve);
   const demande = p && p.demande_etat;
@@ -1872,6 +1902,10 @@ function renderJourSel(map, auj) {
   lien.textContent = verrou ? (demande === 'attente' ? 'Voir ma demande de modification' : 'Voir / demander une modification') :
     p ? 'Corriger l’horaire ou signaler une absence' :
     e === 'futur' ? 'Saisir cette journée à l’avance' : 'Saisir un autre horaire ou une absence';
+  if (enAttente && !p.pointe_evenements && (p.confirme || p.demande_etat==='accordee')) {
+    lien.hidden=false;
+    lien.textContent=p.confirme ? 'Demande de modification' : 'Saisir les heures corrigées';
+  }
   lien.onclick = () => ouvrirJour(S.moi.id, iso);
   $('js-parcours').textContent = demande === 'attente' ? 'Demande envoyée. Le Back Office doit autoriser la correction.' :
     verrou ? (demande === 'refusee' ? 'Demande refusée. La journée reste verrouillée.' : p.approuve ?
@@ -2155,10 +2189,23 @@ function jrRem(a, b) {
     '<span class="fl">→</span><span class="jr-note">' +
     (b ? '« ' + esc(b) + ' »' : '—') + '</span></div>';
 }
+let lectureJournal=0;
 async function chargerJournal() {
-  const r = await rpc('journal_lire', {
-    p_token: S.token, p_jours: S.jrJours || 14, p_limite: 400, p_acteur: S.jrQui });
-  S.journal = (r && r.ok) ? r.lignes : [];
+  if (S.moi?.role !== 'admin') return;
+  const seq=++lectureJournal, token=S.token;
+  let r;
+  try {
+    r=await rpc('journal_lire', {p_token:token,p_jours:S.jrJours||14,p_limite:400,p_acteur:S.jrQui});
+  } catch {
+    if(seq===lectureJournal && token===S.token) toast('Journal indisponible. Réessayez dans un instant.');
+    return;
+  }
+  if(seq!==lectureJournal || token!==S.token) return;
+  if(!r?.ok) {
+    if(r?.erreur==='session') return sessionPerdue();
+    toast('Impossible de charger le journal.'); return;
+  }
+  S.journal = r.lignes || [];
   // La liste des personnes vient du serveur et ignore le filtre en cours :
   // sinon, choisir quelqu'un ferait disparaître tous les autres boutons.
   if (r && r.ok) S.jrActeurs = r.acteurs || [];
@@ -2400,7 +2447,15 @@ function majAlerteSup() {
 }
 function ouvrirJour(empId, jour, absence=false) {
   let p = (ptgMap()[empId] || {})[jour] || null;
-  if (S.moi.role === 'employe' && p && !p.approuve) { ouvrirPointe(empId, jour); return; }
+  const masque = S.moi.role === 'employe' && p && !p.approuve;
+  if (masque) {
+    if (p.pointe_evenements || (!p.confirme && p.demande_etat !== 'accordee')) {
+      ouvrirPointe(empId, jour); return;
+    }
+    // Une demande sur une feuille manuelle reste accessible sans afficher les heures.
+    p={...p,matin_debut:null,matin_fin:null,apm_debut:null,apm_fin:null,remarque:''};
+  }
+  $('voile-jour').classList.toggle('attente-manuelle', !!(masque && p.confirme));
   const cibleGuide=S.employes.find(e=>e.id===empId);
   if(S.moi.role==='admin'&&!absence&&cibleGuide?.pointage_actif&&jour>='2026-10-12'&&jour<=S.auj&&(!p||p.pointe_evenements)){ouvrirPointe(empId,jour,true);return;}
   if ((p && p.pointe_evenements && S.moi.role!=='admin') || (!absence && !p && S.moi.pointage_actif && S.moi.role==='employe' && jour>='2026-10-12' && jour<=S.auj)) { ouvrirPointe(empId,jour); return; }
@@ -2479,7 +2534,7 @@ function ouvrirJour(empId, jour, absence=false) {
   $('mj-save').textContent = admin ? 'Enregistrer puis contrôler' : 'Enregistrer et confirmer';
   $('mj-confirmation-info').hidden = admin || MJ.verrou;
   $('mj-confirmation-info').textContent = p && p.demande_etat === 'accordee'
-    ? 'Modification autorisée. Enregistrer confirmera à nouveau cette journée et la soumettra au contrôle du back office.'
+    ? 'Correction autorisée. Ressaisissez toute la journée, y compris les plages inchangées. Le back office vérifiera vos heures.'
     : 'Enregistrer confirme cette journée et la verrouille. Une correction nécessitera ensuite l’autorisation du back office.';
   $('mj-verrou').hidden = !MJ.verrou;
   $('mj-verrou-txt').textContent = MJ.approuve ? 'Journée approuvée par le back office · verrouillée' : 'Journée confirmée par vous · en attente d’approbation · verrouillée';
@@ -2810,11 +2865,13 @@ function bulleMsg(m) {
     (m.modifie ? '<div class="quand">modifié</div>' : '') + '</div>';
 }
 async function chargerMsgEmp() {
+  const periode = cleFil(), token = S.token;
   try {
     // p_marquer faux : ouvrir l'application n'est pas lire. Le marquage se fait
     // quand la carte des questions est réellement à l'écran (voir veilleQuestions).
     const res = await rpc('messages_lire', {
       p_token: S.token, p_annee: S.annee, p_mois: S.mois, p_marquer: false });
+    if (token !== S.token || periode !== cleFil()) return;
     if (!res.ok) { if (res.erreur === 'session') return sessionPerdue(); return; }
     S.messages = res.messages; S.msgNonLus = res.non_lus; S.msgCharges = true;
     S.autresMois = res.autres_mois || [];
@@ -2909,19 +2966,14 @@ async function envoyerMsgEmp() {
 /* ---------- Vue admin ---------- */
 function renderAdmin() {
   peindreDemandesPointe();
-  const compta = estCompta();
-  $('adm-titre').textContent = compta ? 'Espace fiduciaire' : 'Back Office';
-  $('adm-avatar').textContent = compta ? 'FI' : 'BO';
-  $('adm-role-nav').textContent = compta ? 'Espace fiduciaire' : 'Back Office';
+  $('adm-titre').textContent = 'Back Office';
+  $('adm-avatar').textContent = 'BO';
+  $('adm-role-nav').textContent = 'Back Office';
   $('adm-entreprise').textContent = S.entreprise || '';
   $('adm-marque-nom').textContent = S.entreprise || 'Horaires';
+  $('adm-mois-lib').parentElement.hidden = ['employes','journal'].includes(S.ongletAdmin);
   $('adm-mois-lib').textContent = MOIS[S.mois - 1] + ' ' + S.annee;
-  // La fiduciaire ne gère pas les comptes ; elle consulte, exporte et pose ses questions.
-  document.querySelector('.onglets button[data-ong="employes"]').hidden = compta;
-  // Un onglet disparu — ou interdit à la fiduciaire — renvoie aux feuilles de
-  // temps plutôt que sur un écran vide.
   if (!['equipe', 'employes', 'export', 'messages', 'journal'].includes(S.ongletAdmin)) S.ongletAdmin = 'equipe';
-  if (compta && (S.ongletAdmin === 'employes' || S.ongletAdmin === 'journal')) S.ongletAdmin = 'equipe';
   $('ong-btn-messages').innerHTML = icone('message-circle') + 'Questions' +
     (S.msgNonLus ? '<span class="pastille">' + S.msgNonLus + '</span>' : '');
   document.querySelectorAll('.onglets button').forEach(b => b.classList.toggle('actif', b.dataset.ong === S.ongletAdmin));
@@ -2930,10 +2982,8 @@ function renderAdmin() {
   $('ong-export').hidden = S.ongletAdmin !== 'export';
   $('ong-messages').hidden = S.ongletAdmin !== 'messages';
   $('ong-journal').hidden = S.ongletAdmin !== 'journal';
-  // La fiduciaire n'a pas à savoir qu'on relève ses passages.
-  $('ong-btn-journal').hidden = compta;
-  const titres = { equipe:'Feuilles de temps', employes:'Employés', export:'Exporter', messages:'Questions', journal:'Logs' };
-  const sousTitres = { equipe:compta ? 'Consulter les journées et leurs approbations' : 'Contrôle et approbation des journées', employes:'Les collaborateurs et leurs accès', export:'Les feuilles de temps du mois', messages:'Échanges avec les collaborateurs', journal:'Historique des actions' };
+  const titres = { equipe:'Feuilles de temps', employes:'Employés', export:'Exporter', messages:'Questions', journal:'Journal' };
+  const sousTitres = { equipe:'Contrôle et approbation des journées', employes:'Les collaborateurs et leurs accès', export:'Les feuilles de temps du mois', messages:'Échanges avec les collaborateurs', journal:'Historique des actions' };
   $('adm-page-titre').textContent = titres[S.ongletAdmin];
   $('adm-page-sous').textContent = sousTitres[S.ongletAdmin];
   document.querySelectorAll('.onglets button').forEach(b => b.setAttribute('aria-current', b.dataset.ong === S.ongletAdmin ? 'page' : 'false'));
@@ -2944,8 +2994,13 @@ function renderAdmin() {
   if (S.ongletAdmin === 'journal') { renderJournal(); chargerJournal(); }
 }
 
-/* ---------- Questions : un fil général et un fil par collaborateur ---------- */
+/* ---------- Questions : un brouillon par collaborateur et par mois ---------- */
+const brouillons = new Map(), envoisFil = new Set();
+let lectureFil = 0;
+function cleFil() { return [S.moi?.id,S.annee,S.mois,S.filMsg].join('/'); }
 async function chargerMessages() {
+  if(S.moi?.role!=='admin') return;
+  const seq=++lectureFil, cle=cleFil(), token=S.token;
   try {
     // p_marquer faux : la grille se rafraîchit toutes les minutes et appelait
     // cette lecture depuis n'importe quel onglet. Elle marquait donc lus des
@@ -2954,6 +3009,7 @@ async function chargerMessages() {
     const res = await rpc('messages_lire', {
       p_token: S.token, p_annee: S.annee, p_mois: S.mois, p_employe: S.filMsg,
       p_marquer: false });
+    if (seq!==lectureFil || token!==S.token || cle!==cleFil()) return;
     if (!res.ok) { if (res.erreur === 'session') return sessionPerdue(); toast(res.erreur); return; }
     S.messages = res.messages; S.msgNonLus = res.non_lus; S.fils = res.fils || []; S.msgCharges = true;
     S.autresMois = res.autres_mois || [];
@@ -2962,7 +3018,7 @@ async function chargerMessages() {
     // bandeau mènerait à un écran vide — le défaut qu'il est censé réparer.
     if (S.filViser) {
       S.filViser = false;
-      const cible = S.fils.find(f => f.non_lus > 0);
+      const cible = S.fils.find(f => f.employe_id && f.non_lus > 0);
       if (cible && (cible.employe_id || null) !== (S.filMsg || null)) {
         S.filMsg = cible.employe_id || null;
         S.msgCharges = false; S.messages = [];
@@ -2991,20 +3047,21 @@ function bandeauAutresMois() {
 // sur un autre onglet. On remet le compteur du fil à zéro avant l'appel : le
 // rendu qui suit ne doit pas redemander la même chose.
 async function marquerFilLu() {
+  const cle=cleFil(), token=S.token;
   const f = S.fils.find(x => (x.employe_id || null) === (S.filMsg || null));
   if (!f || !f.non_lus) return;
   f.non_lus = 0;
   try {
     const r = await rpc('messages_marquer_lus',
       { p_token: S.token, p_annee: S.annee, p_mois: S.mois, p_employe: S.filMsg });
-    if (!r || !r.ok) return;
+    if (!r || !r.ok || cle!==cleFil() || token!==S.token) return;
     S.msgNonLus = r.non_lus;
     $('ong-btn-messages').innerHTML = icone('message-circle') + 'Questions' +
       (S.msgNonLus ? '<span class="pastille">' + S.msgNonLus + '</span>' : '');
     renderMessages();
   } catch (e) { /* sans conséquence : le message reste non lu, on réessaiera */ }
 }
-// Onglets de fils : celui du back office avec la fiduciaire, puis un par collaborateur.
+// Les anciennes conversations restent consultables.
 function ongletsFils() {
   const emps = S.employes.filter(e => e.role === 'employe' && e.actif);
   const nonLus = {};
@@ -3012,37 +3069,30 @@ function ongletsFils() {
   const bouton = (id, nom) =>
     '<button data-fil="' + (id || '') + '" class="' + ((S.filMsg || '') === (id || '') ? 'actif' : '') + '">' +
     esc(nom) + (nonLus[id || ''] ? '<span class="pastille">' + nonLus[id || ''] + '</span>' : '') + '</button>';
-  // Le fil sans employé est celui que la direction et la fiduciaire partagent.
-  // On le nomme par l'interlocuteur, pas par un mot vide : « Général » ne
-  // disait pas avec qui l'on parle.
-  //
-  // Un collaborateur désactivé disparaît de la liste, mais pas ses messages :
-  // ils restent comptés dans la pastille et plus aucun bouton ne les atteint.
-  // On rouvre donc son fil tant qu'il porte quelque chose ce mois-ci — le
-  // serveur nous en donne le nom, on n'a pas à le deviner.
   const actifs = new Set(emps.map(e => e.id));
   const partis = S.fils.filter(f => f.employe_id && !actifs.has(f.employe_id));
-  return '<div class="fils">' + bouton(null, estCompta() ? 'Direction' : 'Fiduciaire') +
+  return '<div class="fils">' +
     emps.map(e => bouton(e.id, e.prenom)).join('') +
-    partis.map(f => bouton(f.employe_id, f.nom)).join('') + '</div>';
+    partis.map(f => bouton(f.employe_id, f.nom + ' · archivé')).join('') + '</div>';
 }
 function renderMessages() {
   const moiRole = S.moi.role;
-  const brouillon = $('msg-texte') ? $('msg-texte').value : ''; // un rafraîchissement n'efface pas ce qu'on écrit
+  const cle = cleFil();
+  const memeFil = $('msg-texte')?.dataset.cle === cle;
+  const brouillon = memeFil ? $('msg-texte').value : (brouillons.get(cle) || '');
   // Le brouillon survivait déjà ; le curseur, non. On note où il se trouvait
   // pour le remettre exactement au même endroit après reconstruction.
   const actif = document.activeElement;
-  const curseur = (actif && actif.id === 'msg-texte')
+  const curseur = (memeFil && actif && actif.id === 'msg-texte')
     ? { debut: actif.selectionStart, fin: actif.selectionEnd } : null;
   const empFil = S.filMsg ? S.employes.find(e => e.id === S.filMsg) : null;
-  const libFil = empFil ? nomComplet(empFil) : (estCompta() ? 'la direction' : 'la fiduciaire');
+  const libFil = empFil ? nomComplet(empFil) : '';
+  const modifiable = empFil?.actif && empFil.role === 'employe';
   const fil = S.msgCharges
     ? (S.messages.length
         ? S.messages.map(m => {
-            const roles = empFil
-              ? { admin: 'Back Office', compta: 'Back Office', employe: m.auteur }
-              : { admin: 'Back Office', compta: 'Fiduciaire', employe: m.auteur };
-            const mien = !m.automatique && m.auteur_id === S.moi.id;
+            const roles = { admin: 'Back Office', compta: 'Back Office', employe: m.auteur };
+            const mien = modifiable && !m.automatique && m.auteur_id === S.moi.id;
             return '<div class="bulle ' + (m.role === moiRole ? 'moi' : 'eux') + '">' +
               '<div class="qui-msg">' + esc(roles[m.role] || m.auteur) + '</div>' +
               '<div class="txt">' + esc(m.texte) + '</div>' + pastilleJour(m) +
@@ -3058,22 +3108,25 @@ function renderMessages() {
   $('ong-messages').innerHTML =
     '<div class="carte"><div style="font-weight:700;margin-bottom:4px">Questions sur ' +
       MOIS[S.mois - 1] + ' ' + S.annee + '</div>' +
-    '<div class="muet" style="margin-bottom:10px">Chaque mois et chaque personne ont leur propre fil. Un collaborateur ne voit que le sien.</div>' +
+    '<div class="muet" style="margin-bottom:10px">Sélectionnez le destinataire. Chaque employé voit uniquement ses échanges avec le back office.</div>' +
     bandeauAutresMois() +
     ongletsFils() +
-    '<div class="fil">' + fil + '</div>' +
-    '<textarea id="msg-texte" maxlength="2000" placeholder="' +
-      (empFil ? 'Votre réponse à ' + esc(empFil.prenom) + '…'
-              : (estCompta() ? 'Votre question au back office sur ce mois…' : 'Votre réponse à la fiduciaire…')) +
-      '"></textarea>' +
-    (empFil ? '<div class="msg-jour"><label for="msg-jour">Question sur un jour précis</label>' +
+    (empFil ? '<div class="fil">' + fil + '</div>' : '<p>Aucun employé actif.</p>') +
+    (modifiable ? '<label class="lbl" for="msg-texte">Message à '+esc(libFil)+'</label>' +
+    '<textarea id="msg-texte" data-cle="'+esc(cle)+'" maxlength="2000" placeholder="Écrire à '+esc(empFil.prenom)+'…"></textarea>' +
+    (empFil ? '<div class="msg-jour"><label for="msg-jour">Date (facultatif)</label>' +
       '<input type="date" id="msg-jour" min="' + isoDebutMois() + '" max="' + isoFinMois() + '">' +
       '<button type="button" id="msg-jour-vider" title="Retirer la date">✕</button></div>' : '') +
     '<button class="btn large" id="msg-envoyer">' + (S.msgEdit ? 'Enregistrer la correction' : 'Envoyer') + '</button>' +
-    (S.msgEdit ? '<button class="btn sec large" id="msg-annuler" style="margin-top:8px">Annuler la correction</button>' : '') +
-    '</div>';
-  $('msg-texte').value = brouillon;
-  if (curseur) {
+    (S.msgEdit ? '<button class="btn sec large" id="msg-annuler" style="margin-top:8px">Annuler la correction</button>' : '') : (empFil ? '<p>Compte désactivé. Cette conversation est archivée.</p>' : '')) + '</div>';
+  if ($('msg-texte')) {
+    $('msg-texte').value = brouillon;
+    $('msg-texte').oninput = ev => {
+      if (!S.msgEdit) brouillons.set(cle, ev.target.value);
+    };
+    $('msg-envoyer').disabled = envoisFil.has(cle);
+  }
+  if (curseur && $('msg-texte')) {
     $('msg-texte').focus();
     $('msg-texte').setSelectionRange(curseur.debut, curseur.fin);
   }
@@ -3084,7 +3137,7 @@ function renderMessages() {
       S.msgJour = null; $('msg-jour').value = '';
     });
   }
-  $('msg-envoyer').addEventListener('click', envoyerMessage);
+  $('msg-envoyer')?.addEventListener('click', envoyerMessage);
   if ($('msg-annuler')) $('msg-annuler').addEventListener('click', quitterCorrection);
   // Corriger un message le recharge dans le champ de saisie : on écrit au même
   // endroit qu'on a écrit la première fois, plutôt que dans une fenêtre à part.
@@ -3103,10 +3156,11 @@ function renderMessages() {
   brancherLiensJour($('ong-messages'), S.filMsg);
   $('ong-messages').querySelectorAll('.fils button').forEach(b =>
     b.addEventListener('click', () => {
-      S.filMsg = b.dataset.fil || null;
+      if (S.filMsg === b.dataset.fil) return;
+      S.filMsg = b.dataset.fil;
       S.msgEdit = null; S.msgJour = null;   // une correction ne suit pas d'un fil à l'autre
       S.msgCharges = false; S.messages = [];
-      renderMessages(); chargerMessages();
+      renderMessages();
     }));
   $('ong-messages').querySelectorAll('[data-am-a]').forEach(b =>
     b.addEventListener('click', () => {
@@ -3140,14 +3194,18 @@ async function supprimerMessage(id) {
 function quitterCorrection() {
   S.msgEdit = null; S.msgJour = null;
   const t = $('msg-texte');
-  if (t) t.value = '';
+  if (t) t.value = brouillons.get(cleFil()) || '';
   renderMessages();
 }
 async function envoyerMessage() {
+  const cle=cleFil(), token=S.token;
+  if (envoisFil.has(cle) || $('msg-texte')?.dataset.cle!==cle ||
+      !S.employes.some(e=>e.id===S.filMsg && e.role==='employe' && e.actif)) return;
   const texte = $('msg-texte').value.trim();
   if (!texte) { toast('Écrivez votre message'); return; }
   const btn = $('msg-envoyer');
   const correction = S.msgEdit;
+  envoisFil.add(cle);
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
   try {
     const res = correction
@@ -3156,12 +3214,17 @@ async function envoyerMessage() {
       : await rpc('message_ecrire', {
           p_token: S.token, p_annee: S.annee, p_mois: S.mois, p_texte: texte,
           p_employe: S.filMsg, p_jour: S.msgJour || null });
+    if (token!==S.token) return;
+    if (res.ok && !correction && brouillons.get(cle)?.trim()===texte) brouillons.delete(cle);
+    if (cle!==cleFil()) { if (!res.ok) toast(res.erreur); return; }
     if (!res.ok) { if (res.erreur === 'session') return sessionPerdue(); toast(res.erreur, 3500); return; }
-    $('msg-texte').value = '';
+    if ($('msg-texte')?.value.trim()===texte) $('msg-texte').value = brouillons.get(cle) || '';
     S.msgEdit = null; S.msgJour = null;
     await chargerMessages();
   } catch (e) { toast(e.message); }
   finally {
+    envoisFil.delete(cle);
+    if ($('msg-texte')?.dataset.cle===cle) $('msg-envoyer').disabled=false;
     // En cas d'échec, aucun rendu ne suit : le bouton doit retrouver son
     // libellé ici, sinon il reste bloqué sur son animation d'attente.
     btn.disabled = false;
@@ -3272,12 +3335,14 @@ function equipeSemaine(delta) {
 function renderEquipe() {
   peindreDemandesPointe();
   const map = ptgMap();
-  const actifs = S.employes.filter(e =>
-    (e.actif || Object.keys(map[e.id] || {}).length) && e.role !== 'compta' &&
-    (e.role !== 'admin' || Object.keys(map[e.id] || {}).length));
   const joursMois = joursDuMois(S.annee, S.mois);
   const jours = joursEquipe(joursMois);
   const visibles = new Set(jours.map(j => j.iso));
+  const presents = S.employes.filter(e => e.actif && e.role === 'employe');
+  const archives = S.employes.filter(e => !e.actif && e.role === 'employe' &&
+    Object.keys(map[e.id] || {}).some(jour => visibles.has(jour)));
+  const actifs = [...presents, ...S.employes.filter(e => e.role === 'admin' && Object.keys(map[e.id] || {}).length),
+    ...(S.archives ? archives : [])];
   const auj = S.auj || aujourdhui();
   const lecture = S.lecture, mensuel = S.vueEquipe === 'mois';
   const periode = mensuel ? MOIS[S.mois-1] + ' ' + S.annee :
@@ -3292,14 +3357,20 @@ function renderEquipe() {
   },0);
   let html = '<div class="equipe-commandes"><div class="equipe-periode"><button id="equipe-prev" aria-label="Semaine précédente"' + (mensuel ? ' hidden' : '') + '>' + icone('chevron-left') + '</button><span id="equipe-periode">' + esc(periode) + '</span><button id="equipe-suiv" aria-label="Semaine suivante"' + (mensuel ? ' hidden' : '') + '>' + icone('chevron-right') + '</button></div>' +
     '<div class="choix-periode" aria-label="Période des feuilles de temps"><button id="equipe-semaine" aria-pressed="' + !mensuel + '">Semaine</button><button id="equipe-mois" aria-pressed="' + mensuel + '">Mois</button></div></div>';
-  html += '<div class="equipe-indicateurs" id="equipe-indicateurs"><div><strong>' + actifs.filter(e => e.role === 'employe' && !e.demo).length + '</strong><span>Techniciens</span></div><div><strong>' + (lecture ? approuves : attente) + '</strong><span>' + (lecture ? 'Journées approuvées' : 'Journées à approuver') + '</span></div><div><strong>' + (lecture ? attente : fmtMin(supNonValidees)) + '</strong><span>' + (lecture ? 'En attente d’approbation' : 'Heures sup à examiner') + '</span></div></div>';
+  html += '<div class="equipe-indicateurs" id="equipe-indicateurs"><div><strong>' + presents.length + '</strong><span>Techniciens</span></div><div><strong>' + (lecture ? approuves : attente) + '</strong><span>' + (lecture ? 'Journées approuvées' : 'Journées à approuver') + '</span></div><div><strong>' + (lecture ? attente : fmtMin(supNonValidees)) + '</strong><span>' + (lecture ? 'En attente d’approbation' : 'Heures sup à examiner') + '</span></div></div>';
+  if (archives.length) {
+    const attenteArchive = archives.reduce((n,e) => n + Object.values(map[e.id]).filter(p => visibles.has(p.jour) && !p.approuve).length,0);
+    html += '<button class="js-lien archives" id="voir-archives" aria-expanded="'+!!S.archives+'">'+
+      (S.archives?'Masquer':'Afficher')+' les feuilles archivées ('+archives.length+')'+
+      (attenteArchive?' · '+attenteArchive+' journée'+(attenteArchive>1?'s':'')+' à vérifier':'')+'</button>';
+  }
   html += bandeauDemandes();
   html += '<div class="equipe-mobile">' + actifs.map(e => {
     const lignes = Object.values(map[e.id] || {}).filter(p => visibles.has(p.jour));
     const valides = lignes.filter(p => p.approuve).length;
     const aValider = lignes.filter(p => p.confirme && !p.approuve).length;
     const aConfirmer = lignes.filter(p => !p.pointe_etat && !p.confirme && !p.approuve).length;
-    const manquants = joursManquants(jours,map[e.id] || {});
+    const manquants = e.actif ? joursManquants(jours,map[e.id] || {}) : 0;
     return '<button class="equipe-fiche emp-lien" data-emp="' + esc(e.id) + '">' +
       '<span class="ef-tete"><span class="ef-personne"><span class="adm-avatar">' + esc(e.prenom.slice(0,1)) + '</span><span>' + esc(nomComplet(e)) + '</span></span><span>' + fmtMin(lignes.reduce((total,p)=>total+jourMin(p),0)) + '</span></span>' +
       '<div class="ef-metier">' + esc(e.metier || 'Feuille de temps') + (e.demo?' · Démonstration':'') + (e.actif?'':' · désactivé') + '</div>' +
@@ -3312,11 +3383,11 @@ function renderEquipe() {
     const mapE = map[e.id] || {};
     const total = jours.reduce((s,j)=>s+jourMin(mapE[j.iso]),0);
     const sup = jours.reduce((s,j)=>s+heuresSupJour(mapE[j.iso],j.iso,j.js),0);
-    html += '<tr><th scope="row"><button class="emp-lien" data-emp="' + esc(e.id) + '">' + esc(nomComplet(e)) + '</button><span class="equipe-metier">' + esc(e.demo?'Démonstration':e.metier||'Équipe dépannage') + '</span>' + htmlVu(e) + '</th>';
+    html += '<tr><th scope="row"><button class="emp-lien" data-emp="' + esc(e.id) + '">' + esc(nomComplet(e)) + '</button><span class="equipe-metier">' + esc(e.actif?(e.metier||'Équipe dépannage'):'Compte archivé') + '</span>' + htmlVu(e) + '</th>';
     for (const j of jours) {
       const p=mapE[j.iso], we=j.js===0||j.js===6, fer=ferieGE(j.iso);
-      const manque=!p&&!we&&j.iso<auj&&!fer;
-      const lib=p?libDecisionHeures(p):fer|| (manque?'À saisir':j.iso>auj?'À venir':we?'Week-end':'À saisir');
+      const manque=e.actif&&!p&&!we&&j.iso<auj&&!fer;
+      const lib=p?libDecisionHeures(p):!e.actif?'Sans saisie':fer|| (manque?'À saisir':j.iso>auj?'À venir':we?'Week-end':'À saisir');
       let contenu='<span class="equipe-vide">'+(fer?'Férié':manque?'À saisir':'·')+'</span>';
       if(p){
         const min=jourMin(p), ab=[...new Set([p.matin_type,p.apm_type].filter(t=>t!=='travail'))];
@@ -3332,6 +3403,7 @@ function renderEquipe() {
   html += '</tbody></table></div><div class="legende-tableau equipe-legende"><span><i class="carre-legende approuvee"></i>Approuvée</span><span><i class="carre-legende attente"></i>En attente d’approbation</span><span><i class="carre-legende a-confirmer"></i>À confirmer</span></div>';
   if (!actifs.length) html += '<div class="equipe-vide-liste">Aucune feuille de temps pour cette période.</div>';
   $('ong-equipe').innerHTML=html;
+  $('voir-archives')?.addEventListener('click',()=>{S.archives=!S.archives;renderEquipe();});
   $('equipe-semaine').onclick=()=>{S.vueEquipe='semaine';renderEquipe();};
   $('equipe-mois').onclick=()=>{S.vueEquipe='mois';renderEquipe();};
   $('equipe-prev').onclick=()=>equipeSemaine(-1);
@@ -3436,7 +3508,7 @@ function preparerBilanPeriode(empId,recharger) {
   if(BP.token!==S.token){Object.assign(BP,{debut:null,fin:null,token:S.token,emp:null});BP.seq++;}
   const jours=joursDuMois(S.annee,S.mois),debutMois=jours[0].iso,finMois=jours[jours.length-1].iso;
   if(!BP.debut){BP.debut=debutMois;BP.fin=finMois;}
-  $('bp-employe').innerHTML=S.employes.filter(e=>e.role!=='compta'&&!e.demo).map(e=>'<option value="'+esc(e.id)+'">'+esc(nomComplet(e))+'</option>').join('');
+  $('bp-employe').innerHTML=S.employes.filter(e=>e.role==='employe'&&!e.demo&&(e.actif||e.id===empId)).map(e=>'<option value="'+esc(e.id)+'">'+esc(nomComplet(e))+'</option>').join('');
   $('bp-employe').value=empId;
   // Un rafraîchissement des messages ne doit pas écraser des dates en cours de saisie.
   if(!recharger&&BP.emp===empId)return;
@@ -3485,7 +3557,7 @@ function ouvrirDetails(empId) {
   $('det-total').textContent = fmtMin(total);
   const abs = resumeAbsences(lignes);
   const solde = total - heuresDues(jours, map);
-  const manq = joursManquants(jours, map);
+  const manq = e.actif ? joursManquants(jours, map) : 0;
   let supMois = 0;
   for (const p of lignes) {
     const [aS, mS, dS] = p.jour.split('-').map(Number);
@@ -3513,7 +3585,7 @@ function ouvrirDetails(empId) {
     const min = jourMin(p);
     const fer = ferieGE(j.iso);
     const sup = heuresSupJour(p, j.iso, j.js);
-    const manque = !p && !we && j.iso < auj && !fer;
+    const manque = e.actif && !p && !we && j.iso < auj && !fer;
     if (semDebut === null) semDebut = j.num;
     semMin += min;
     semSup += sup;
@@ -3588,20 +3660,22 @@ async function copierLien(cle, prenom) {
   }
 }
 function renderEmployes() {
-  // Les deux accès non techniciens portent déjà leur rôle comme nom :
-  // « Back Office » et « Fiduciaire ». Pas d'étiquette qui répète le nom.
-  const sousTitre = e => e.role === 'compta' ? 'Accès en consultation et export'
-    : e.role === 'admin' ? 'Accès complet · validation des heures'
-    : (e.metier || '') + ' · CCT ' + cctDe(e).nom;
-  $('ong-employes').innerHTML = S.employes.map(e =>
-    '<div class="carte emp-carte ' + (e.actif ? '' : 'inactif') + '">' +
-    '<div><div class="nom">' + esc(nomComplet(e)) + '</div>' +
-    '<div class="muet">' + esc(sousTitre(e)) + (e.actif ? '' : ' · désactivé') + '</div></div>' +
-    '<div style="display:flex;gap:6px;flex:none">' +
-    (e.cle && e.actif ? '<button class="btn sec" data-lien="' + e.id + '">🔗 Lien</button>' : '') +
-    '<button class="btn sec" data-id="' + e.id + '">Modifier</button></div></div>').join('') +
-    '<button class="btn large" id="btn-ajout-emp">+ Ajouter un accès (employé ou fiduciaire)</button>' +
-    '<div class="muet centre" style="margin-top:8px">« 🔗 Lien » copie le lien personnel de connexion sans code — à envoyer à l’employé ou à la fiduciaire.</div>';
+  const carte = e => {
+    const libelle = e.role === 'admin' ? 'Validation des heures et gestion des accès'
+      : [e.metier, 'CCT ' + cctDe(e).nom].filter(Boolean).join(' · ');
+    return '<div class="carte emp-carte"><div><div class="nom">' + esc(nomComplet(e)) + '</div>' +
+      '<div class="muet">' + esc(libelle) + '</div></div><div class="emp-actions">' +
+      (e.cle && e.actif ? '<button class="btn sec" data-lien="' + esc(e.id) + '">Copier le lien</button>' : '') +
+      '<button class="btn sec" data-id="' + esc(e.id) + '">Modifier</button></div></div>';
+  };
+  const actifs = S.employes.filter(e => e.actif);
+  const anciens = S.employes.filter(e => !e.actif);
+  const ouvert = $('ong-employes').querySelector('details')?.open;
+  $('ong-employes').innerHTML = actifs.map(carte).join('') +
+    '<button class="btn large" id="btn-ajout-emp">+ Ajouter un employé</button>' +
+    '<p class="muet centre">Chaque lien donne accès à un seul compte. Partagez-le uniquement avec son titulaire.</p>' +
+    (anciens.length ? '<details class="archives" '+(ouvert?'open':'')+'><summary>Comptes désactivés (' + anciens.length +
+      ')</summary><p>Connexion bloquée. Les feuilles de temps sont conservées.</p>' + anciens.map(carte).join('') + '</details>' : '');
   $('ong-employes').querySelectorAll('button[data-id]').forEach(b =>
     b.addEventListener('click', () => ouvrirEmp(b.dataset.id)));
   $('ong-employes').querySelectorAll('button[data-lien]').forEach(b =>
@@ -3654,28 +3728,31 @@ function majCctInfo() {
 function ouvrirEmp(id) {
   const e = id ? S.employes.find(x => x.id === id) : null;
   ME.id = id;
-  const estFid = !!(e && e.role === 'compta');
+  const bureau = e?.role === 'admin';
   $('me-titre').textContent = e ? 'Modifier — ' + nomComplet(e) : 'Nouvel accès';
   $('me-prenom').value = e ? e.prenom : '';
   $('me-nom').value = e ? e.nom : '';
   $('me-metier').value = e ? e.metier : '';
-  $('me-role').value = estFid ? 'compta' : 'employe';
-  // Le rôle du back office ne se modifie pas depuis ce formulaire.
-  $('me-role').disabled = !!(e && e.role === 'admin');
+  $('me-code').hidden = !bureau;
+  $('me-info').hidden = bureau;
+  $('me-info').textContent = e && !e.actif
+    ? 'Cet accès est désactivé. Si vous le réactivez, le lien existant fonctionnera de nouveau.'
+    : 'L’employé se connecte avec son lien personnel. Vous pourrez le copier après l’enregistrement.';
+  $('me-actif').disabled = id === S.moi.id;
   $('me-cct').value = (e && e.cct) || 'ferblanterie';
   majCctInfo();
-  $('me-champs-emp').hidden = estFid;
+  $('me-champs-emp').hidden = bureau;
   $('me-md').value = e ? e.matin_debut_def : '08:00';
   $('me-mf').value = e ? e.matin_fin_def : '12:00';
   $('me-ad').value = e ? e.apm_debut_def : '13:00';
   $('me-af').value = e ? e.apm_fin_def : '17:00';
   $('me-pin').value = '';
   $('me-actif').checked = e ? e.actif : true;
-  $('me-regen').hidden = !(e && e.cle); // le back office aussi a son lien personnel
+  $('me-regen').hidden = !(e && e.actif && e.cle); // le back office aussi a son lien personnel
   $('voile-emp').classList.add('ouvert');
 }
 async function sauverEmp() {
-  const role = $('me-role').disabled ? null : $('me-role').value;
+  const role = ME.id ? null : 'employe';
   const args = {
     p_token: S.token, p_id: ME.id,
     p_prenom: $('me-prenom').value.trim(), p_nom: $('me-nom').value.trim(),
@@ -3686,7 +3763,10 @@ async function sauverEmp() {
     p_cct: $('me-cct').value, p_role: role
   };
   if (!args.p_prenom) { toast('Le prénom est obligatoire'); return; }
-  if (!ME.id && !args.p_pin) { toast('Un code PIN est obligatoire pour un nouvel accès'); return; }
+  if (args.p_pin && !/^[0-9]{6,10}$/.test(args.p_pin)) { toast('Le nouveau code doit contenir 6 à 10 chiffres'); return; }
+  const ancien = S.employes.find(e=>e.id===ME.id);
+  if (ancien && !ancien.actif && args.p_actif &&
+      !confirm('Réactiver le lien existant de '+nomComplet(ancien)+' ?')) return;
   $('me-save').disabled = true;
   try {
     const res = await rpc('admin_employe', args);
@@ -3717,6 +3797,8 @@ function chargerXLSX() {
   return new Promise((res, rej) => {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+    s.integrity = 'sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb';
+    s.crossOrigin = 'anonymous';
     s.onload = res;
     s.onerror = () => rej(new Error('Impossible de charger le module Excel — vérifiez la connexion internet'));
     document.head.appendChild(s);
@@ -4018,8 +4100,7 @@ async function exporterExcel() {
       (S.entreprise ? '_' + S.entreprise.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') : '') + '.xlsx';
     XLSX.writeFile(wb, nomFichier);
     toast('✓ Fichier Excel téléchargé');
-    // La base ne voit pas passer un fichier fabriqué ici. Or c'est le geste
-    // central de la fiduciaire : ce qu'elle emporte, et quand. On le déclare.
+    // Le fichier est créé localement. Inscrire son périmètre dans le journal du bureau.
     rpc('journal_noter', { p_token: S.token, p_action: 'export',
       p_cible: String(S.mois).padStart(2, '0') + '.' + S.annee,
       p_detail: { n: feuilles.length, jours: pointagesExport.length, perimetre: 'jours_valides' } }).catch(() => {});
@@ -4035,6 +4116,9 @@ function reinitialiserPointe(){fermerConfirmationReprise?.();POINTE.sequence++;O
 ICONES.play='<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 ICONES.stop='<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg>';
 ICONES.pause='<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor"/></svg>';
+function recuPointe(action) {
+  return (POINTE_LIB[action] || 'Pointage') + (['reprise','fin'].includes(action) ? ' enregistrée' : ' enregistré');
+}
 function pointeHeure(at,secondes=false) { return new Date(at).toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',...(secondes?{second:'2-digit'}:{})}); }
 function pointeTexteEvents(events) { return (events||[]).map(e=>(POINTE_LIB[e.action]||e.action)+' '+pointeHeure(e.at,true)).join(' · '); }
 function pointeDetailLog(d) { return [d.evenement?pointeTexteEvents([d.evenement]):'',d.origine?'Avant : '+pointeTexteEvents(d.origine):'',d.proposition?'Demandé : '+pointeTexteEvents(d.proposition):'',d.motif?'Motif : '+d.motif:'',d.reponse?'Réponse : '+d.reponse:''].filter(Boolean).join(' — '); }
@@ -4050,10 +4134,17 @@ async function chargerPointe(silencieux=false) {
   try {
     const r=await rpc('pointage_lire',{p_token:token,p_jour:jour});
     if(seq!==POINTE.sequence||token!==S.token||(silencieux&&(POINTE.occupe||POINTE.requete)))return;
+    if(!r.ok && r.erreur==='session')return sessionPerdue();
     if(!r.ok)throw new Error(r.erreur);
     POINTE.donnees=r;POINTE.jour=jour;POINTE.horloge=Date.parse(r.serveur);POINTE.recuLocal=Date.now();
     S.auj=r.aujourdhui;POINTE.requete=POINTE.requete||pointeStockage();peindrePointe();
-  }catch(e){if(!silencieux&&seq===POINTE.sequence){$('pointe-carte').textContent=e.message+' — réessayez en actualisant.';}}
+  }catch(e){
+    if(!silencieux && seq===POINTE.sequence){
+      const carte=$('pointe-carte');
+      carte.innerHTML='<p role="alert">'+esc(e.message)+'</p><button type="button" class="btn sec">Recharger le pointage</button>';
+      carte.querySelector('button').onclick=()=>chargerPointe();
+    }
+  }
 }
 function pointeTotalEnCours(r) {
   let n=jourMin(r.pointage);const dernier=r.evenements.at(-1);
@@ -4067,7 +4158,15 @@ function peindrePointe() {
   const p=r.pointage,manuel=p&&!p.pointe_evenements,auj=jour===r.aujourdhui,dernier=r.evenements.at(-1);
   const action={vide:'debut',travail:'pause',pause:'reprise'}[r.etat];
   if(p && !p.approuve && !(auj && ['travail','pause'].includes(r.etat))){
-    carte.innerHTML='<h2>'+esc(auj?'Aujourd’hui':empDateLongue(jour))+'</h2><p>En attente</p>';
+    carte.innerHTML='<h2>'+esc(auj?'Aujourd’hui':empDateLongue(jour))+'</h2>'+
+      '<div class="pointe-panel" role="status"><strong>'+(r.etat==='termine'?'Journée terminée':'Journée enregistrée')+
+      '</strong><p>En attente de validation. Vos heures apparaîtront dès que le back office les aura vérifiées.</p></div>'+
+      reactionsEmploye(r)+'<button type="button" class="js-lien" data-question-attente>Poser une question au back office</button>';
+    const bouton=carte.querySelector('[data-question-attente]');
+    if (manuel && (p.confirme || p.demande_etat==='accordee')) {
+      bouton.textContent=p.confirme?'Demande de modification':'Saisir les heures corrigées';
+      bouton.onclick=()=>ouvrirJour(S.moi.id,jour);
+    } else bouton.onclick=()=>empChangerVue('questions');
     return;
   }
   const visible=!!p?.approuve;
@@ -4080,7 +4179,7 @@ function peindrePointe() {
     '<div class="pointe-panel"><div class="pointe-etat">'+esc(etat)+(visible&&dernier?' · '+pointeHeure(dernier.at):'')+'</div>'+
     (visible?'<div class="pointe-total" data-pointe-total>'+fmtMin(pointeTotalEnCours(r))+'</div>':'')+
     (auj&&action?'<div class="pointe-boutons"><button class="pointe-rond" data-pointe-action="'+action+'" '+(POINTE.occupe||POINTE.requete?'disabled':'')+'>'+icone(action==='pause'?'pause':'play')+'<span>'+esc(POINTE.occupe?'Enregistrement…':lib[action])+'</span></button>'+(['travail','pause'].includes(r.etat)?'<button class="pointe-rond" data-pointe-fin '+(POINTE.occupe||POINTE.requete?'disabled':'')+'>'+icone('stop')+'<span>Terminer ma journée</span></button>':'')+'</div>':'')+
-    '<div class="pointe-recu" role="status">'+(dernier?'✓ '+esc(POINTE_LIB[dernier.action])+' enregistré'+(visible?' à '+pointeHeure(dernier.at,true):''):'Connexion requise · attendez le ✓')+'</div></div>')+
+    '<div class="pointe-recu" role="status">'+(dernier?'✓ '+esc(recuPointe(dernier.action))+(visible?' à '+pointeHeure(dernier.at,true):''):'Connexion requise · attendez le ✓')+'</div></div>')+
    (POINTE.erreur?'<div class="pointe-avertissement" role="alert">'+esc(POINTE.erreur)+'</div>':'')+
    (POINTE.requete?'<button class="btn large" data-pointe-reessayer '+(POINTE.occupe?'disabled':'')+'>Vérifier / réessayer le pointage</button>':'')+
    (r.incomplets.length?'<div class="pointe-avertissement">Journée(s) à terminer : '+r.incomplets.map(j=>'<button class="js-lien" data-incomplet="'+j+'">'+esc(j.split('-').reverse().join('.'))+'</button>').join('')+'</div>':'')+
@@ -4151,9 +4250,10 @@ async function envoyerPointe(action) {
     }
   }
   if(token!==S.token)return;
-  if(!r.ok){POINTE.requete=null;pointeStockage(null);throw new Error(r.erreur);}
+  if(!r.ok){POINTE.requete=null;pointeStockage(null);if(r.erreur==='session')return sessionPerdue();throw new Error(r.erreur);}
   POINTE.requete=null;pointeStockage(null);POINTE.donnees=r;POINTE.jour=r.jour;POINTE.horloge=Date.parse(r.serveur);POINTE.recuLocal=Date.now();
-  toast('✓ '+POINTE_LIB[action||r.evenements.at(-1)?.action]+' enregistré');
+  const geste=action||r.evenements.at(-1)?.action;
+  toast('✓ '+(geste ? recuPointe(geste) : 'Pointage enregistré'));
   // Désactivation maintenue pendant le retour visuel : un double tap ne devient pas une pause.
   peindrePointe();$('pointe-carte').querySelector('.pointe-rond')?.classList.add('pointe-succes');
   await new Promise(resolve=>setTimeout(resolve,2100));
@@ -4190,7 +4290,12 @@ function reactionsEmploye(r){
 }
 function peindreDialoguePointe() {
  const d=pointeDialogue,r=d.donnees,p=r.pointage,admin=S.moi.role==='admin',attente=r.correction_en_attente||r.corrections.some(c=>c.etat==='attente');
- if(S.moi.role==='employe'&&p&&!p.approuve){$('pointe-contenu').textContent='En attente';return;}
+ if(S.moi.role==='employe'&&p&&!p.approuve){
+   $('pointe-contenu').innerHTML='<p>Les heures seront visibles après validation par le back office.</p>'+reactionsEmploye(r)+
+     '<button class="btn sec" data-question-pointe>Faire une demande</button>';
+   $('pointe-contenu').querySelector('[data-question-pointe]').onclick=()=>ouvrirDemandePointe(d.jour);
+   return;
+ }
  const cible=S.employes.find(e=>e.id===d.emp);
  // Un seul éditeur pour le back-office, y compris les journées en cours.
  const saisie=false;
@@ -4601,9 +4706,6 @@ function init() {
     $('adm-menu').setAttribute('aria-expanded', String(ouvert));
     $('adm-menu').setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
   });
-  $('me-role').addEventListener('change', () => {
-    $('me-champs-emp').hidden = $('me-role').value === 'compta';
-  });
   $('me-cct').addEventListener('change', majCctInfo);
   document.querySelectorAll('.onglets button').forEach(b =>
     b.addEventListener('click', () => {
@@ -4614,7 +4716,7 @@ function init() {
       if (b.dataset.ong === 'messages') S.msgCharges = false;
       renderAdmin();
     }));
-  // Back office et fiduciaire : la page se rafraîchit toute seule pour refléter
+  // Back office : la page se rafraîchit toute seule pour refléter
   // les saisies et confirmations faites entre-temps par les techniciens.
   setInterval(() => {
     if (!S.token || !S.moi || document.hidden) return;
@@ -4622,7 +4724,7 @@ function init() {
     // milieu d'une phrase, le curseur disparaissait et il fallait recliquer.
     // Tant que quelqu'un écrit, on attend le tour suivant.
     if (enTrainDEcrire()) return;
-    if (S.moi.role !== 'admin' && S.moi.role !== 'compta') return;
+    if (S.moi.role !== 'admin') return;
     if ($('voile-jour').classList.contains('ouvert') || $('voile-pointe').classList.contains('ouvert')) return;
     if ($('voile-emp').classList.contains('ouvert')) return;
     if ($('voile-det').classList.contains('ouvert')) return;
@@ -4644,7 +4746,7 @@ function init() {
                       'La session back office de cet appareil sera fermée.'))) {
     connexionParCle(cle);
   } else if (S.token && S.moi) { charger(); }
-  else { montrer('login'); }
+  else { if (S.token && !S.moi) COFFRE.vider(); montrer('login'); }
 }
 init();
 </script>
