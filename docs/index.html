@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://ijfkttmezryvbjsuysbl.supabase.co; script-src 'sha256-rZ4G7nx1mR6KeHGh96fnCMla+mLI8T1LLXyj37z6eiU=' https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://ijfkttmezryvbjsuysbl.supabase.co; script-src 'sha256-LHfr27sZNvugBtHcB2FwxWNSDeepFUFX2H3sOq/FenI=' https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#013384">
@@ -841,6 +841,23 @@ html{scrollbar-gutter:stable}
 #voile-jour .modale:has(.revue-navigation){height:92dvh;scrollbar-gutter:stable}
 @media(max-width:540px){#voile-pointe .pointe-dialogue{height:94dvh}}
 /* Consultation des heures et supervision */
+#v-emp .emp-nav-bas{grid-template-columns:repeat(2,minmax(0,1fr))}
+#v-emp .emp-compte{min-width:0}
+#emp-identite-nom{font-size:14px;color:var(--texte);overflow-wrap:anywhere}
+#v-emp .emp-nav-mois{margin:-6px 0 9px}
+#v-emp .emp-nav-mois .lib{font-size:17px}
+#v-emp #btn-tout-mois{display:flex;align-items:center;gap:7px}
+#v-emp #btn-tout-mois span{display:flex}
+#v-emp .retour-liste{color:var(--bleu);font-size:14px;font-weight:600;min-height:44px;margin-bottom:10px}
+#derniers-liste button>span:first-child{padding-block:12px;min-width:0}
+#derniers-liste small{display:block;margin-top:6px;font-weight:400;line-height:1.5;font-size:12px;color:#536781}
+#derniers-liste .sans-feuille{padding:24px 4px;line-height:1.55;color:#536781;font-size:14px;text-align:center}
+.detail-emp textarea{width:100%;display:block;padding:12px;min-height:110px;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--ligne);margin-top:8px}
+.detail-emp [data-statut-demande]{margin-top:12px}
+#voile-pointe .pointe-dialogue:has(.detail-emp){height:auto;max-height:90dvh;scrollbar-gutter:auto}
+#voile-pointe .detail-emp{padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+#voile-pointe .detail-emp button{min-height:46px}
+
 #v-emp .emp-entete{min-height:66px;padding-block:11px}
 #v-emp .emp-contenu{padding:15px 18px 8px}
 #v-emp .synthese{background:var(--bleu);border-radius:18px;color:white;padding:18px 20px;position:relative;overflow:hidden;isolation:isolate;font-size:14px}
@@ -949,16 +966,11 @@ html{scrollbar-gutter:stable}
       <img id="emp-logo" class="logo-marque" alt="" hidden>
       <span class="emp-marque-repli">Horaires</span>
     </div>
-    <div class="emp-compte"><span>Mon espace</span>
+    <div class="emp-compte"><span id="emp-identite-nom"></span>
       <button class="emp-avatar" id="btn-sortir-emp" title="Se déconnecter" aria-label="Se déconnecter"></button>
     </div>
   </header>
   <main class="emp-contenu">
-    <div class="emp-salut">
-      <h1 id="emp-nom"></h1>
-      <div class="emp-sous-titre" id="emp-date"></div>
-      <div class="emp-sous-titre" id="emp-metier" hidden></div>
-    </div>
     <div class="nav-mois emp-nav-mois" id="emp-navigation-mois" hidden>
       <button id="emp-prev" aria-label="Mois précédent">‹</button>
       <div class="lib" id="emp-mois-lib"></div>
@@ -966,13 +978,13 @@ html{scrollbar-gutter:stable}
     </div>
     <div id="emp-autres-mois" hidden></div>
 
-    <section id="emp-vue-jour" aria-label="Synthèse">
+    <section id="emp-vue-jour" aria-label="Mes heures">
       <div class="synthese"><span id="emp-periode"></span><strong id="emp-total"></strong><span id="emp-nombre"></span></div>
-      <div class="recents"><h2>Dernières journées</h2><button id="emp-voir-mois">Tout voir</button></div>
+      <div class="recents"><h2>Mes journées</h2><button id="btn-tout-mois" data-emp-vue="mois"><span data-emp-icone="agenda" aria-hidden="true"></span>Calendrier</button></div>
       <div id="derniers-liste"></div>
     </section>
     <section id="emp-vue-mois" aria-label="Mon mois" hidden>
-      <div class="emp-resume-mois"><div><strong id="emp-mois-total"></strong><span>Heures validées</span></div><div><strong id="emp-attente"></strong><span>En vérification</span></div></div>
+      <button class="retour-liste" id="retour-liste">Voir la liste des heures</button><div class="emp-resume-mois"><div><strong id="emp-mois-total"></strong><span>Heures validées</span></div><div><strong id="emp-attente"></strong><span>En vérification</span></div></div>
       <div id="emp-decisions-mois" class="chips"></div>
       <div id="emp-liste" aria-label="Journées du mois"></div>
       <div class="cles-mois"><span class="valide">Validée</span><span class="attente">En vérification</span></div>
@@ -980,8 +992,8 @@ html{scrollbar-gutter:stable}
 
     <section id="emp-vue-questions" aria-label="Questions au back office" hidden>
       <div class="emp-questions-carte">
-        <h2>Une question sur mes heures ?</h2>
-        <div class="emp-sous-titre">Retrouvez vos échanges avec le Back Office.</div>
+        <h2>Questions et demandes</h2>
+        <div class="emp-sous-titre">Le bureau vous répond ici.</div>
         <div id="q-corps" hidden>
           <div class="muet" style="margin:12px 0 8px" id="emp-msg-aide"></div>
           <div id="emp-msg-fil"></div>
@@ -993,9 +1005,8 @@ html{scrollbar-gutter:stable}
     </section>
   </main>
   <nav class="emp-nav-bas" aria-label="Navigation employé">
-    <button id="emp-nav-aujourdhui" data-emp-vue="aujourdhui" aria-pressed="true"><span class="emp-nav-ico" data-emp-icone="accueil" aria-hidden="true"></span><span>Accueil</span></button>
-    <button id="btn-tout-mois" data-emp-vue="mois" aria-pressed="false"><span class="emp-nav-ico" data-emp-icone="agenda" aria-hidden="true"></span><span id="tout-mois-lib">Mon mois</span><span id="tout-mois-fl" hidden></span></button>
-    <button id="q-tete" data-emp-vue="questions" aria-pressed="false"><span class="emp-nav-ico" data-emp-icone="questions" aria-hidden="true"></span><span>Questions</span><span class="pastille" id="emp-msg-pastille" hidden></span><span id="q-fleche" hidden></span></button>
+    <button id="emp-nav-aujourdhui" data-emp-vue="aujourdhui" aria-pressed="true"><span class="emp-nav-ico" data-emp-icone="accueil" aria-hidden="true"></span><span>Mes heures</span></button>
+    <button id="q-tete" data-emp-vue="questions" aria-pressed="false"><span class="emp-nav-ico" data-emp-icone="questions" aria-hidden="true"></span><span>Mes échanges</span><span class="pastille" id="emp-msg-pastille" hidden></span><span id="q-fleche" hidden></span></button>
   </nav>
 </div>
 
@@ -1567,8 +1578,8 @@ function effacerSession() {
   observateurQuestions?.disconnect(); observateurQuestions=null;
   brouillons.clear(); envoisFil.clear(); lectureFil++;
   REVUE_QUESTIONS.brouillons.clear(); REVUE_QUESTIONS.envois.clear();
-  for (const id of ['ong-messages','ong-employes','ong-equipe','ong-export','ong-journal','emp-msg-fil','det-liste','pointe-contenu','derniers-liste','emp-liste','emp-total','emp-decisions-mois','emp-nom']) $(id).replaceChildren();
-  $('emp-msg-texte').value = ''; $('me-pin').value = ''; pinBuf = ''; renderPin();
+  for (const id of ['ong-messages','ong-employes','ong-equipe','ong-export','ong-journal','emp-msg-fil','det-liste','pointe-contenu','derniers-liste','emp-liste','emp-total','emp-decisions-mois','emp-identite-nom','emp-nombre','emp-mois-total','emp-attente']) $(id).replaceChildren();
+  brouillonsEmploye.clear(); $('emp-msg-texte').value = ''; $('me-pin').value = ''; pinBuf = ''; renderPin();
   montrer('login');
 }
 function sessionPerdue() {
@@ -1743,7 +1754,26 @@ async function charger() {
     }
   } catch (e) { toast(e.message); }
 }
+const brouillonsEmploye=new Map();
+function changerFilEmploye(an,mois){
+  const champ=$('emp-msg-texte');
+  const ancien=S.annee+'-'+S.mois;
+  if(champ.value)brouillonsEmploye.set(ancien,champ.value);
+  else brouillonsEmploye.delete(ancien);
+  champ.value=brouillonsEmploye.get(an+'-'+mois)||'';
+  S.messages=[];S.msgCharges=false;S.autresMois=[];
+  observateurQuestions?.disconnect();observateurQuestions=null;
+  $('emp-msg-fil').replaceChildren();
+  $('emp-autres-mois').hidden=true;
+  S.annee=an;S.mois=mois;
+}
 function moisNav(delta) {
+  if(S.moi?.role==='employe'){
+    const cible=new Date(S.annee,S.mois-1+delta,1);
+    if(cible.getFullYear()<2020||cible.getFullYear()>2100)return;
+    changerFilEmploye(cible.getFullYear(),cible.getMonth()+1);
+    charger();return;
+  }
   S.mois += delta;
   if (S.mois > 12) { S.mois = 1; S.annee++; }
   if (S.mois < 1) { S.mois = 12; S.annee--; }
@@ -1775,29 +1805,34 @@ function renderEmp() {
   const lignes=jours.map(j=>map[j.iso]).filter(Boolean), valides=lignes.filter(p=>p.approuve===true);
   const total=valides.reduce((n,p)=>n+minutesApprouvees(p),0);
   const n=valides.length;
-  $('emp-nom').textContent=accueil?'Bonjour '+S.moi.prenom:mois?'Mon mois':'Questions';
-  $('emp-date').textContent=accueil?empDateLongue(auj)+' '+auj.slice(0,4):mois?'Heures et absences':'Échanges avec le bureau';
+  $('emp-identite-nom').textContent=nomComplet(S.moi);
   $('btn-sortir-emp').textContent=((S.moi.prenom||'').slice(0,1)+(S.moi.nom||'').slice(0,1)).toUpperCase()||'ME';
   $('emp-mois-lib').textContent=MOIS[S.mois-1]+' '+S.annee;
   $('emp-prev').disabled=S.annee===2020&&S.mois===1;
   $('emp-next').disabled=S.annee===2100&&S.mois===12;
-  $('emp-navigation-mois').hidden=accueil;
+  $('emp-navigation-mois').hidden=false;
   $('emp-vue-jour').hidden=!accueil;
   $('emp-vue-mois').hidden=!mois;
   $('emp-vue-questions').hidden=S.vueEmp!=='questions';
   document.querySelectorAll('#v-emp [data-emp-vue]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.empVue===S.vueEmp)));
   document.querySelectorAll('#v-emp [data-emp-icone]').forEach(e=>{e.innerHTML=icone(e.dataset.empIcone);});
-  $('emp-periode').textContent='Heures validées en '+MOIS[S.mois-1];
-  $('emp-total').textContent=fmtMin(total).replace('h',' h ');
-  $('emp-nombre').textContent=n+' journée'+(n>1?'s':'')+' validée'+(n>1?'s':'');
-  const recents=jours.filter(j=>j.iso<=auj&&(map[j.iso]||j.iso===auj)).slice(-4).reverse();
-  $('derniers-liste').innerHTML=recents.map(j=>{
-    const p=map[j.iso], ok=p?.approuve===true;
-    const lib=ok?fmtMin(minutesApprouvees(p)).replace('h',' h '):p?'En vérification':'Non renseigné';
-    return '<button data-jour="'+j.iso+'"><span>'+(j.iso===auj?'Aujourd’hui':empDateLongue(j.iso))+
-      '</span><span class="'+(ok?'retenu':p?'encours':'absent')+'">'+(ok?icone('valide'):'')+lib+'</span>'+icone('chevron-right')+'</button>';
-  }).join('');
-  $('emp-mois-total').textContent=fmtMin(total);
+  $('emp-periode').textContent='Heures validées';
+  $('emp-total').textContent=n?fmtMin(total).replace('h',' h '):'—';
+  $('emp-nombre').textContent=(n?n+' journée'+(n>1?'s':'')+' validée'+(n>1?'s':''):'Aucune journée validée')+
+    (lignes.length>n?' · '+(lignes.length-n)+' en vérification':'');
+  // Seules les feuilles du compte reçues pour le mois sont présentées.
+  $('derniers-liste').innerHTML=lignes.slice().reverse().map(p=>{
+    const ok=p.approuve===true;
+    const lib=ok?fmtMin(minutesApprouvees(p)).replace('h',' h '):'En vérification';
+    const horaires=ok?segmentsJour(p).map(([d,f])=>fmtHM(d)+'–'+fmtHM(f)):[];
+    if(ok)for(const t of new Set([p.matin_type,p.apm_type])){
+      if(t!=='travail'&&Object.hasOwn(TYPES,t))horaires.push(TYPES[t]);
+    }
+    return '<button data-jour="'+esc(p.jour)+'"><span>'+esc(empDateLongue(p.jour))+
+      (horaires.length?'<small>'+esc(horaires.join(' · '))+'</small>':'')+
+      '</span><span class="'+(ok?'retenu':'encours')+'">'+(ok?icone('valide'):'')+lib+'</span>'+icone('chevron-right')+'</button>';
+  }).join('')||'<p class="sans-feuille">Aucune feuille disponible pour ce mois.</p>';
+  $('emp-mois-total').textContent=n?fmtMin(total):'—';
   $('emp-attente').textContent=String(lignes.length-n);
   const abs=resumeAbsences(valides);
   const refus=valides.reduce((s,p)=>s+minutesRefusees(p),0);
@@ -1830,8 +1865,10 @@ function consulterJour(jour){
     (p.demande_reponse?'<p>'+esc(p.demande_reponse)+'</p>':''):
     p?'<h3>En vérification</h3><p>Les heures apparaîtront après validation par le bureau. Aucune action requise.</p>':
     '<h3>'+esc(ferieGE(jour)||'Aucune feuille disponible')+'</h3><p>Aucune saisie à effectuer.</p>')+
-    '<div id="reponses-jour"></div><button class="btn sec large" data-signaler>'+icone('message-circle')+(ok?'Signaler une erreur':'Poser une question')+'</button></div>';
-  zone.querySelector('[data-signaler]').onclick=()=>ouvrirDemandePointe(jour);
+    '<div id="reponses-jour"></div><button class="btn large" data-signaler>Demander une modification</button>'+
+    '<button class="btn sec large" data-question-emp>Poser une question</button></div>';
+  zone.querySelector('[data-signaler]').onclick=()=>ouvrirDemandePointe(jour,true);
+  zone.querySelector('[data-question-emp]').onclick=()=>ouvrirDemandePointe(jour,false);
   if(p)rpc('pointage_lire',{p_token:token,p_jour:jour}).then(r=>{
     if(token!==S.token||pointeDialogue!==contexte)return;
     if(r.ok)$('reponses-jour').innerHTML=reactionsEmploye(r);
@@ -1844,26 +1881,12 @@ function empDateLongue(iso) {
   const lib = JS_LONG[new Date(a, m - 1, j).getDay()] + ' ' + j + ' ' + MOIS[m - 1];
   return lib.charAt(0).toUpperCase() + lib.slice(1);
 }
-function empChoisirJour(iso) {
-  if (iso < '2020-01-01' || iso > '2100-12-31') return;
-  const [annee, mois] = iso.split('-').map(Number);
-  const autreMois = annee !== S.annee || mois !== S.mois;
-  S.jourSel = iso;
-  if (autreMois) {
-    S.annee = annee; S.mois = mois;
-    S.messages = []; S.msgCharges = false; S.autresMois = [];
-    charger();
-  } else renderEmp();
-}
 function empChangerVue(vue) {
   if (!['aujourdhui', 'mois', 'questions'].includes(vue)) return;
   S.vueEmp = vue; noterActivite('consultation_ecran',vue);
   S.qOuvert = vue === 'questions';
-  if (vue === 'aujourdhui') empChoisirJour(S.auj || aujourdhui());
-  else {
-    renderEmp();
-    if (vue === 'questions' && !S.msgCharges) chargerMsgEmp();
-  }
+  renderEmp();
+  if (vue === 'questions' && !S.msgCharges) chargerMsgEmp();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
@@ -2662,7 +2685,7 @@ function renderBandeauMois() {
       ' — ' + esc(libMois(x.annee, x.mois)) + '</span><span class="bm-fl">›</span></button>';
   }).join('');
   b.querySelectorAll('[data-a]').forEach(btn => btn.addEventListener('click', () => {
-    S.annee = Number(btn.dataset.a); S.mois = Number(btn.dataset.m);
+    changerFilEmploye(Number(btn.dataset.a),Number(btn.dataset.m));
     S.vueEmp = 'questions';
     S.msgCharges = false;
     charger();
@@ -2715,14 +2738,21 @@ function veilleQuestions() {
   observateurQuestions.observe(carte);
 }
 async function envoyerMsgEmp() {
+  if(S.moi?.role!=='employe'||chargeSeq!==chargeTerminee||$('emp-msg-envoyer').disabled)return;
+  const token=S.token,periode=cleFil(),cleBrouillon=S.annee+'-'+S.mois;
   const texte = $('emp-msg-texte').value.trim();
   if (!texte) { toast('Écrivez votre question'); return; }
   const btn = $('emp-msg-envoyer');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
   try {
     const res = await rpc('message_ecrire', { p_token: S.token, p_annee: S.annee, p_mois: S.mois, p_texte: texte });
+    if(token!==S.token)return;
+    if(periode!==cleFil()){
+      if(res.ok&&brouillonsEmploye.get(cleBrouillon)?.trim()===texte)brouillonsEmploye.delete(cleBrouillon);
+      return;
+    }
     if (!res.ok) { if (res.erreur === 'session') return sessionPerdue(); toast(res.erreur, 3500); return; }
-    $('emp-msg-texte').value = '';
+    if($('emp-msg-texte').value.trim()===texte)$('emp-msg-texte').value = '';
     toast('✓ Question envoyée');
     await chargerMsgEmp();
   } catch (e) { toast(e.message); }
@@ -3964,19 +3994,24 @@ function pointeHeure(at,secondes=false) { return new Date(at).toLocaleTimeString
 function pointeTexteEvents(events) { return (events||[]).map(e=>(POINTE_LIB[e.action]||e.action)+' '+pointeHeure(e.at,true)).join(' · '); }
 function pointeDetailLog(d) { return [d.evenement?pointeTexteEvents([d.evenement]):'',d.origine?'Avant : '+pointeTexteEvents(d.origine):'',d.proposition?'Demandé : '+pointeTexteEvents(d.proposition):'',d.motif?'Motif : '+d.motif:'',d.reponse?'Réponse : '+d.reponse:''].filter(Boolean).join(' — '); }
 function noterActivite(action,ecran) { if(S.token) rpc('activite_noter',{p_token:S.token,p_action:action,p_ecran:ecran}).catch(()=>{}); }
-function ouvrirDemandePointe(jour){
+function ouvrirDemandePointe(jour,modification=false){
  if(S.moi?.role!=='employe'||jour!==pointeDialogue?.jour)return;
  const token=S.token,contexte={jour,demande:true,occupe:false};pointeDialogue=contexte;
- $('voile-pointe').classList.add('ouvert');$('pointe-titre').textContent='Demande au responsable';
- $('pointe-contenu').innerHTML='<p style="margin:14px 0">Journée du <strong>'+esc(jour.split('-').reverse().join('.'))+'</strong></p><p>Votre message sera joint à cette journée. Le bureau pourra vérifier vos heures et vous répondre dans Questions.</p><label>Expliquez votre demande<textarea data-texte-demande maxlength="1500" placeholder="Indiquez ce qui s’est passé et l’heure concernée."></textarea></label><button class="btn large" data-envoyer-demande>Envoyer la demande</button><p role="status" data-statut-demande></p>';
+ const objet=modification?'Demande de modification':'Question';
+ $('pointe-titre').textContent=objet;
+ $('pointe-contenu').innerHTML='<div class="detail-emp"><h3>'+esc(empDateLongue(jour))+'</h3>'+
+   '<label>'+(modification?'Que faut-il corriger ?':'Votre question')+
+   '<textarea data-texte-demande maxlength="1500" rows="4"></textarea></label>'+
+   '<button class="btn large" data-envoyer-demande>Envoyer au bureau</button>'+
+   '<p role="status" data-statut-demande></p></div>';
  $('pointe-contenu').querySelector('[data-envoyer-demande]').onclick=async()=>{
   if(contexte.occupe)return;const zone=$('pointe-contenu'),texte=zone.querySelector('[data-texte-demande]').value.trim(),statut=zone.querySelector('[data-statut-demande]'),bouton=zone.querySelector('[data-envoyer-demande]');
-  if(texte.length<5){statut.textContent='Expliquez votre demande avant de l’envoyer.';return;}
+  if(!texte){statut.textContent='Écrivez un message avant de l’envoyer.';return;}
   contexte.occupe=true;bouton.disabled=true;
-  try{const [annee,mois]=jour.split('-').map(Number);const r=await rpc('message_ecrire',{p_token:token,p_annee:annee,p_mois:mois,p_jour:jour,p_texte:'Question sur les heures du '+jour.split('-').reverse().join('.')+' : '+texte});
+  try{const [annee,mois]=jour.split('-').map(Number);const r=await rpc('message_ecrire',{p_token:token,p_annee:annee,p_mois:mois,p_jour:jour,p_texte:objet+' du '+jour.split('-').reverse().join('.')+' — '+texte});
    if(token!==S.token||pointeDialogue!==contexte)return;if(!r.ok)throw new Error(r.erreur);
-   statut.textContent='Demande envoyée au responsable. Retrouvez sa réponse dans Questions.';bouton.textContent='Demande envoyée';zone.querySelector('[data-texte-demande]').disabled=true;S.msgCharges=false;chargerMsgEmp();
-  }catch(e){if(pointeDialogue===contexte){statut.textContent='Envoi non confirmé. Vérifiez dans Questions avant de réessayer. '+e.message;bouton.disabled=false;contexte.occupe=false;}}
+   statut.textContent='La réponse apparaîtra dans « Mes échanges ».';bouton.textContent=objet+' envoyée';zone.querySelector('[data-texte-demande]').disabled=true;S.msgCharges=false;chargerMsgEmp();
+  }catch(e){if(pointeDialogue===contexte){statut.textContent='Envoi non confirmé. Vérifiez dans « Mes échanges » avant de réessayer. '+e.message;bouton.disabled=false;contexte.occupe=false;}}
  };
  $('pointe-contenu').querySelector('[data-texte-demande]').focus();
 }
@@ -4380,7 +4415,7 @@ function init() {
   $('bp-employe').addEventListener('change',()=>{if(S.moi?.role==='admin')ouvrirDetails($('bp-employe').value);});
   ['bp-debut','bp-fin'].forEach(id=>$(id).addEventListener('input',()=>{BP.seq++;$('bp-resultat').hidden=true;$('bp-erreur').hidden=true;$('bp-afficher').disabled=false;$('bp-afficher').textContent='Afficher';}));
   $('btn-tout-mois').addEventListener('click', () => empChangerVue('mois'));
-  $('emp-voir-mois').addEventListener('click', () => empChangerVue('mois'));
+  $('retour-liste').addEventListener('click', () => empChangerVue('aujourdhui'));
   $('emp-nav-aujourdhui').addEventListener('click', () => empChangerVue('aujourdhui'));
   for(const id of ['derniers-liste','emp-liste'])$(id).addEventListener('click',e=>{
     const jour=e.target.closest('button[data-jour]')?.dataset.jour;

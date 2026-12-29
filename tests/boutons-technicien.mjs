@@ -38,7 +38,7 @@ const poser = async () => { await pg.evaluate(()=>{
 
 
 await poser();
-await pg.tap('#emp-voir-mois');
+await pg.tap('#btn-tout-mois');
 assert(await pg.isVisible('#emp-liste'));
 await pg.tap('#emp-liste [data-jour="2026-09-01"]');
 assert(await pg.isVisible('[data-signaler]'));
