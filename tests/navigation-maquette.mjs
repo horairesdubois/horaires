@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const LOGO = 'data:image/svg+xml;base64,' + readFileSync(new URL('./fixtures/logo-hugo-dubois.svg', import.meta.url)).toString('base64');
-const EMPLOYES = ['Alen', 'Sami', 'Steve'].map((prenom, i) => ({ id: 'E' + (i + 1), prenom,
+const EMPLOYES = ['Alex', 'Camille', 'Charlie'].map((prenom, i) => ({ id: 'E' + (i + 1), prenom,
   nom: 'Essai', metier: 'Dépannage', role: 'employe', actif: true, demo: false,
   matin_debut_def: '08:00', matin_fin_def: '12:00', apm_debut_def: '13:00', apm_fin_def: '17:00' }));
 const ADMIN = { id: 'A1', prenom: 'Back Office', nom: '', role: 'admin', actif: true, demo: false };
@@ -101,65 +101,46 @@ try {
   const employe = await ecran('employe', 390);
   assert(await employe.locator('#emp-logo').isVisible(), 'Identité Hugo Dubois visible chez le technicien');
   assert(await employe.locator('#emp-vue-jour').isVisible());
-  assert.equal(await employe.locator('#js-heures .emp-demi').count(), 2, 'Matin et après-midi ont chacun leur bloc lisible');
-  assert.equal(await employe.locator('#emp-bande button[data-j]').count(), 7, 'Une semaine contient exactement sept jours');
+  assert.equal(await employe.innerText('#emp-total'),'16 h 00');
+  assert.equal(await employe.locator('#derniers-liste button').count(),4);
   for (const id of ['emp-nav-aujourdhui', 'btn-tout-mois', 'q-tete']) await atteignable(employe, '#' + id, 'Navigation basse ' + id);
   await sansDebordement(employe, 'Aujourd’hui');
   await capture(employe, 'employe-aujourdhui');
-  const semaine = await employe.locator('#emp-bande button[data-j]').first().getAttribute('data-j');
-  await employe.locator('#emp-semaine-prev').click();
-  const precedente = await employe.locator('#emp-bande button[data-j]').first().getAttribute('data-j');
-  assert.equal((new Date(semaine) - new Date(precedente)) / 86400000, 7, 'La flèche recule d’une semaine');
-  await employe.locator('#emp-semaine-next').click();
-  assert.equal(await employe.locator('#emp-bande button[data-j]').first().getAttribute('data-j'), semaine);
-  await employe.locator('#btn-tout-mois').click();
+  await employe.click('#emp-voir-mois');
   assert(await employe.locator('#emp-vue-mois').isVisible());
   assert(!(await employe.locator('#emp-vue-jour').isVisible()));
-  assert.equal(await employe.locator('#emp-liste .jour-ligne').count(), 30, 'Mon mois conserve toutes les journées');
-  assert.match(await employe.locator('#emp-liste').innerText(), /approuvée/i);
-  assert.match(await employe.locator('#emp-liste').innerText(), /approbation/i);
+  assert.equal(await employe.locator('#emp-liste .date-emp').count(),30);
+  assert.equal(await employe.locator('#emp-liste .valide').count(),2);
+  assert.equal(await employe.locator('#emp-liste .attente').count(),2);
   await capture(employe, 'employe-mois');
   await employe.locator('#emp-prev').click();
   await employe.waitForFunction(() => S.mois === 8 && S.pointages.some(p => p.jour === '2026-08-31'));
-  assert.equal(await employe.locator('#emp-liste .jour-ligne').count(), 31, 'La navigation recharge le mois précédent');
+  assert.equal(await employe.locator('#emp-liste .date-emp').count(), 31, 'La navigation recharge le mois précédent');
   await employe.locator('#emp-next').click();
   await employe.waitForFunction(() => S.mois === 9 && S.pointages.some(p => p.jour === '2026-09-14'));
   await employe.locator('#emp-liste [data-jour="2026-09-14"]').click();
-  await employe.locator('#voile-jour.ouvert').waitFor({ state: 'visible' });
-  assert(await employe.locator('#mj-verrou').isVisible(), 'La refonte ne contourne pas le verrou du jour confirmé');
-  await employe.locator('#mj-annuler').click();
+  assert.match(await employe.innerText('#pointe-contenu'),/En vérification/);
+  assert.equal(await employe.locator('#pointe-contenu input').count(),0);
+  await employe.click('#pointe-fermer');
   await employe.locator('#q-tete').click();
   assert(await employe.locator('#emp-vue-questions').isVisible());
   assert(!(await employe.locator('#emp-vue-mois').isVisible()));
   assert(await employe.locator('#emp-msg-texte').isVisible(), 'Le fil conserve la saisie de questions');
   await capture(employe, 'employe-questions');
   await employe.locator('#emp-nav-aujourdhui').click();
-  assert(await employe.locator('#emp-vue-jour').isVisible());
-  assert.equal(await employe.locator('#emp-bande button[data-j]').count(), 7);
-  await sansDebordement(employe, 'Retour Aujourd’hui');
-  // Une semaine chevauche deux mois : les dates voisines doivent charger
-  // leurs données avant de recevoir un statut de pointage.
-  await employe.evaluate(() => empChoisirJour('2026-09-01'));
-  assert.match(await employe.locator('[data-j="2026-08-31"]').getAttribute('aria-label'), /afficher cette journée/i);
-  await employe.locator('[data-j="2026-08-31"]').click();
-  await employe.waitForFunction(() => S.mois === 8 && S.pointages.some(p => p.jour === '2026-08-31'));
-  assert.match(await employe.locator('#js-etat').innerText(), /approuvée/i);
-  await employe.locator('[data-j="2026-09-01"]').click();
-  await employe.waitForFunction(() => S.mois === 9 && S.pointages.some(p => p.jour === '2026-09-01'));
-  assert.match(await employe.locator('#js-date').innerText(), /1 septembre/i);
-  await employe.locator('#emp-nav-aujourdhui').click();
+  assert.equal(await employe.innerText('#emp-total'),'16 h 00');
+  await sansDebordement(employe,'Accueil');
   await employe.setViewportSize({ width: 320, height: 664 });
   await sansDebordement(employe, 'Employé à 320 px');
   for (const id of ['emp-nav-aujourdhui', 'btn-tout-mois', 'q-tete']) await atteignable(employe, '#' + id, 'Navigation à 320 px ' + id);
-  assert(await employe.locator('#js-heures .emp-demi strong').evaluateAll(elements => elements.every(el => el.scrollWidth <= el.clientWidth + 1)),
-    'Les deux horaires restent lisibles à 320 px');
+  assert(await employe.isVisible('#derniers-liste'));
   await employe.setViewportSize({ width: 390, height: 664 });
-  console.log('✓ Employé : navigation basse atteignable, trois vraies vues, semaine navigable et mois complet, verrou conservé');
+  console.log('✓ Employé : navigation basse atteignable, trois vraies vues, calendrier et détail en lecture seule');
 
   const bureau = await ecran('admin', 1440);
   for (const [width,height] of [[1366,768],[1440,900],[1280,720]]) {
     await bureau.setViewportSize({width,height});
-    assert(await bureau.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'Semaine sans défilement vertical sur ' + width + '×' + height);
+    assert(await bureau.evaluate(()=>document.querySelector('[data-inspecter]').getBoundingClientRect().bottom<=innerHeight),'Inspection accessible sans défilement');
   }
   await bureau.setViewportSize({width:1440,height:900});
 
@@ -173,6 +154,20 @@ try {
   assert((await nbJoursBO(bureau)) >= 5 && (await nbJoursBO(bureau)) <= 7, 'Tableau hebdomadaire lisible');
   await sansDebordement(bureau, 'Bureau ordinateur');
   await capture(bureau, 'bureau-ordinateur-semaine');
+  assert.match(await bureau.innerText('.ctrl-detail'),/supplémentaires/);
+  await bureau.click('[data-interroger]');
+  await bureau.fill('[data-question-jour]','À préciser');
+  await bureau.locator('.ctrl-liste button').last().click();
+  await bureau.click('[data-interroger]');
+  assert.equal(await bureau.inputValue('[data-question-jour]'),'');
+  await bureau.click('[data-lot="1"]');
+  assert.equal(await bureau.locator('.ctrl-liste button').count(),6);
+  await bureau.locator('.ctrl-liste button').last().click();
+  assert.match(await bureau.innerText('.ctrl-nom'),/Charlie/);
+  await bureau.click('[data-lot="0"]');
+  await bureau.click('[data-inspecter]');
+  assert(await bureau.isVisible('#voile-jour.ouvert'));
+  await bureau.click('#mj-annuler');
   const periode = await bureau.locator('#equipe-periode').innerText();
   await bureau.locator('#equipe-prev').click();
   assert.notEqual(await bureau.locator('#equipe-periode').innerText(), periode);

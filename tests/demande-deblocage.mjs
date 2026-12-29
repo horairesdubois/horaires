@@ -49,40 +49,10 @@ const lire = (pg, sel) => pg.evaluate(s => {
   return e && e.offsetParent !== null ? e.innerText.replace(/\n+/g, ' | ') : null;
 }, sel);
 
-console.log('TECHNICIEN — journée validée, rien de demandé');
-let pg = await ecran('emp', [jour()]);
-await pg.evaluate(() => ouvrirJour('E1','2026-09-07'));
-await pg.waitForTimeout(350);
-console.log('  verrou      :', await lire(pg,'#mj-verrou'));
-console.log('  enregistrer visible :', await pg.evaluate(()=>!document.getElementById('mj-save').hidden));
-console.log('  champ heure verrouillé :', await pg.evaluate(()=>document.getElementById('mj-af').disabled));
-await pg.locator('#mj-dem-ouvrir').tap(); await pg.waitForTimeout(200);
-console.log('  formulaire ouvert :', await pg.evaluate(()=>!document.getElementById('mj-dem-form').hidden));
-await pg.locator('#mj-dem-envoyer').tap(); await pg.waitForTimeout(300);
-console.log('  motif vide refusé :', JSON.stringify(pg.__dlg));
-await pg.locator('#mj-dem-motif').fill('J’ai oublié 2h de dépannage chez un client le soir');
-await pg.locator('#mj-dem-envoyer').tap(); await pg.waitForTimeout(400);
-const env = await pg.evaluate(()=>window.__rpc.find(r=>r.n==='demande_modification'));
-console.log('  appel envoyé      :', env ? env.corps.p_jour + ' — « ' + env.corps.p_motif.slice(0,40) + '… »' : 'AUCUN');
+let pg=await ecran('emp',[jour({demande_etat:'refusee',demande_reponse:'Réponse du bureau'})]);
+await pg.evaluate(()=>ouvrirJour('E1','2026-09-07'));
+if(!(await pg.innerText('#pointe-contenu')).includes('Réponse du bureau'))throw Error('Réponse manquante');
 await pg.context().close();
-
-console.log('\nTECHNICIEN — demande en attente');
-pg = await ecran('emp', [jour({ demande_etat:'attente', demande_motif:'Oubli de 2h de dépannage',
-  demande_le:'09.09.2026 08:10' })]);
-await pg.evaluate(() => ouvrirJour('E1','2026-09-07'));
-await pg.waitForTimeout(350);
-console.log('  verrou      :', await lire(pg,'#mj-verrou'));
-console.log('  bouton demander caché :', await pg.evaluate(()=>document.getElementById('mj-dem-ouvrir').hidden));
-await pg.context().close();
-
-console.log('\nTECHNICIEN — demande refusée');
-pg = await ecran('emp', [jour({ demande_etat:'refusee', demande_motif:'Oubli',
-  demande_reponse:'Le mois est déjà clôturé, on régularisera en octobre' })]);
-await pg.evaluate(() => ouvrirJour('E1','2026-09-07'));
-await pg.waitForTimeout(350);
-console.log('  verrou      :', await lire(pg,'#mj-verrou'));
-await pg.context().close();
-
 console.log('\nBACK OFFICE — une demande en attente');
 pg = await ecran('admin', [jour({ demande_etat:'attente',
   demande_motif:'Oubli de 2h de dépannage chez un client', demande_le:'09.09.2026 08:10' })]);

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 // Essai d’écran, serveur simulé : la bande de jours, les états, la hauteur.
 // Lancer : npm i playwright && node tests/ecran-technicien.mjs
 import { chromium } from 'playwright';
@@ -36,40 +37,12 @@ await pg.waitForTimeout(400);
 
 const D = new URL('../work/essais/', import.meta.url).pathname;
 await pg.screenshot({ path: D + 'tech-1.png' });
-const h = await pg.evaluate(() => ({
-  page: document.documentElement.scrollHeight, fenetre: window.innerHeight,
-  jourSel: S.jourSel, etat: document.getElementById('js-etat').textContent,
-  date: document.getElementById('js-date').textContent
-}));
-console.log('hauteur page :', h.page, '· fenêtre :', h.fenetre,
-            '→', h.page <= h.fenetre ? 'AUCUN DÉFILEMENT' : 'défile de ' + (h.page - h.fenetre) + 'px');
-console.log('jour choisi  :', h.date, '—', h.etat);
 
-// La navigation affiche maintenant une vraie semaine : on rejoint d'abord
-// la semaine précédente pour toucher le 4 (posée, à confirmer).
-await pg.locator('#emp-semaine-prev').click();
-await pg.locator('[data-j="2026-09-04"]').click();
-await pg.waitForTimeout(300);
-console.log('après appui sur le 4 :', await pg.evaluate(() => document.getElementById('js-date').textContent),
-            '—', await pg.evaluate(() => document.getElementById('js-etat').textContent),
-            '| bouton :', (await pg.evaluate(() => document.getElementById('btn-pointer').innerText)).replace(/\n/g,' · '));
-await pg.screenshot({ path: D + 'tech-2.png' });
-
-// le 3 (manquant)
-await pg.locator('[data-j="2026-09-03"]').click();
-await pg.waitForTimeout(300);
-console.log('après appui sur le 3 :', await pg.evaluate(() => document.getElementById('js-etat').textContent),
-            '| bouton :', (await pg.evaluate(() => document.getElementById('btn-pointer').innerText)).replace(/\n/g,' · '));
-
-// le 6 (dimanche)
-await pg.locator('[data-j="2026-09-06"]').click();
-await pg.waitForTimeout(300);
-console.log('après appui sur le 6 :', await pg.evaluate(() => document.getElementById('js-etat').textContent),
-            '| bouton caché :', await pg.evaluate(() => document.getElementById('btn-pointer').hidden));
-
-// le détail du mois
-await pg.locator('#btn-tout-mois').click();
-await pg.waitForTimeout(300);
-await pg.screenshot({ path: D + 'tech-3.png', fullPage: true });
-console.log('détail du mois ouvert, lignes :', await pg.locator('.jour-ligne').count());
+assert.equal(await pg.locator('#derniers-liste button').count(),4);
+assert.equal(await pg.locator('[data-pointe-action], #btn-pointer').count(),0);
+await pg.click('#btn-tout-mois');
+await pg.click('#emp-liste [data-jour="2026-09-01"]');
+assert.match(await pg.innerText('#pointe-contenu'),/8h00 validées/);
+await pg.click('#pointe-fermer');
+assert.equal(await pg.locator('#emp-liste button').count(),30);
 await nav.close();

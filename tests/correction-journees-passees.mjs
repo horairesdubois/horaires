@@ -43,7 +43,7 @@ try{
  await pg.locator('#mj-save').click();await pg.waitForFunction(()=>MJ.pointeOriginal?.pointe_version===4);
  assert.equal(await pg.locator('#mj-total').innerText(),'8h00');
  assert.deepEqual(await pg.evaluate(()=>essai.appels.filter(x=>x.fn==='admin_formulaire_pointage').at(-1).a.p_evenements.map(e=>e.action)),['debut','pause','reprise','fin']);
- await pg.locator('#mj-approuver').click();await pg.waitForFunction(()=>essai.p.approuve);
+ await pg.locator('#mj-approuver').click();await pg.waitForFunction(()=>essai.p.approuve&&!document.getElementById('voile-jour').classList.contains('ouvert')&&chargeSeq===chargeTerminee);
  await pg.evaluate(()=>ouvrirJour('E','2026-10-12',true));
  await pg.locator('#mj-af').fill('16:30');await pg.locator('#mj-save').click();
  await pg.waitForFunction(()=>MJ.pointeOriginal?.pointe_version===5);
@@ -64,7 +64,7 @@ try{
  assert.equal(await pg.locator('#mj-mf').inputValue(),'20:30');
  assert.equal(await pg.locator('#mj-ad').inputValue(),'');
  assert.equal(await pg.locator('#mj-af').inputValue(),'');
- await pg.locator('#mj-approuver').click();await pg.waitForFunction(()=>essai.p.approuve);
+ await pg.locator('#mj-approuver').click();await pg.waitForFunction(()=>essai.p.approuve&&!document.getElementById('voile-jour').classList.contains('ouvert')&&chargeSeq===chargeTerminee);
  await pg.evaluate(()=>ouvrirJour('E','2026-10-12',true));
  // Une vraie pause courte conserve ses secondes même si les minutes sont égales.
  await pg.evaluate(()=>{Object.assign(essai.p,{pointe_evenements:[{action:'debut',at:'2026-10-12T08:00:00+02:00'},{action:'pause',at:'2026-10-12T12:00:10+02:00'},{action:'reprise',at:'2026-10-12T12:00:40+02:00'},{action:'fin',at:'2026-10-12T20:30:00+02:00'}]});S.pointages=[essai.p];ouvrirJour('E','2026-10-12',true);});

@@ -39,6 +39,7 @@ async function repondre(nom, args) {
       return { ok: true, messages: [], non_lus: 0, fils: [], fil: null, autres_mois: [] };
     case 'retards_saisie':
       return { ok: true, retards: [], aujourdhui: '2026-09-10' };
+    case 'pointage_lire':
     case 'marque_lire':
     case 'journal_noter':
     case 'activite_noter':
@@ -134,74 +135,34 @@ async function ecran(role, largeur = 390) {
 }
 async function ouvrir(page, date) {
   await page.evaluate(j => ouvrirJour('E1', j), date);
+  if(await page.isVisible('#voile-pointe.ouvert'))return;
   await page.locator('#voile-jour.ouvert').waitFor({ state: 'visible' });
   const options=page.locator('#voile-jour details').filter({has:page.locator('#mj-decision')});
   if(await options.isVisible())await options.locator('summary').click();
 }
-async function verrouille(page, message) {
-  for (const id of ['mj-md', 'mj-mf', 'mj-ad', 'mj-af', 'mj-rem', 'mj-statut-m', 'mj-statut-a']) {
-    assert(await page.locator('#' + id).isDisabled(), message + ' : ' + id + ' verrouillé');
-  }
-  for (const id of ['mj-save', 'mj-suppr', 'mj-defaut']) {
-    assert(!(await page.locator('#' + id).isVisible()), message + ' : ' + id + ' masqué');
-  }
-  assert(await page.locator('#mj-verrou').isVisible(), message + ' : explication visible');
-  const avant = serveur.appels.length;
-  // Vérifie aussi les gardes des gestionnaires, pas seulement les boutons.
-  await page.evaluate(async () => { await sauverJour(); await supprimerJour(); });
-  assert.equal(serveur.appels.length, avant, message + ' : aucune écriture déclenchée');
+async function verrouille(page,message){
+  assert.equal(await page.locator('#pointe-contenu input, #pointe-contenu select').count(),0,message);
+  assert(!await page.isVisible('#mj-save'));
+  await page.evaluate(async()=>{await sauverJour();await supprimerJour();});
+  assert.equal(appels('enregistrer_jour').length+appels('supprimer_jour').length,0);
+  await page.click('#pointe-fermer');
 }
 async function rafraichir(page) {
   await page.evaluate(async () => { fermerJour(); fermerDetails(); await charger(); });
 }
-async function demander(page, motif) {
-  await page.locator('#mj-dem-ouvrir').click();
-  await page.locator('#mj-dem-motif').fill(motif);
-  await page.locator('#mj-dem-envoyer').click();
-  await page.locator('#voile-jour.ouvert').waitFor({ state: 'hidden' });
-}
-async function etatJour(page, date, attendu) {
-  await page.evaluate(j => { S.vueEmp = 'aujourdhui'; S.jourSel = j; renderEmp(); }, date);
-  assert(await page.locator('#js-etat').isVisible(), 'La carte du jour est affichée');
-  assert.match(await page.locator('#js-etat').innerText(), attendu, 'Statut lisible sur la carte du jour');
-  assert.match(await page.locator('[data-j="' + date + '"]').getAttribute('aria-label'), attendu,
-    'Statut également accessible sur la bande de la semaine');
+async function etatJour(page,date,attendu){
+  await page.evaluate(()=>empChangerVue('mois'));
+  assert.match(await page.locator('#emp-liste [data-jour="'+date+'"]').getAttribute('aria-label'),attendu);
 }
 
 try {
   const employe = await ecran('employe');
-  await etatJour(employe, '2026-09-01', /approuvée/i);
-  await etatJour(employe, '2026-09-02', /approbation/i);
-  await etatJour(employe, '2026-09-03', /attente du back office/i);
-  await employe.locator('#btn-tout-mois').click();
-  assert.match(await employe.locator('#emp-liste [data-jour="2026-09-01"]').innerText(), /approuvée/i);
-  assert.match(await employe.locator('#emp-liste [data-jour="2026-09-02"]').innerText(), /approbation/i);
-  assert.match(await employe.locator('#emp-liste [data-jour="2026-09-03"]').innerText(), /attente du back office/i);
-  assert.match(await employe.locator('#carte-mois').innerText(), /approuvée/i);
-  assert.match(await employe.locator('#carte-mois').innerText(), /approbation/i);
-  await employe.screenshot({ path: new URL('../work/essais/approbation-employe-mobile.png', import.meta.url).pathname,
-    fullPage: true });
-  console.log('✓ Statuts distincts sur la carte, la bande accessible, le détail et le résumé du mois');
-
-  await ouvrir(employe, '2026-09-01');
-  await verrouille(employe, 'Journée approuvée');
-  await ouvrir(employe, '2026-09-02');
-  await verrouille(employe, 'Journée confirmée, encore en approbation');
-  assert(await employe.locator('#mj-dem-ouvrir').isVisible());
-  const nbDemandes = appels('demande_modification').length;
-  await employe.locator('#mj-dem-ouvrir').click();
-  await employe.locator('#mj-dem-envoyer').click();
-  assert.equal(appels('demande_modification').length, nbDemandes, 'Motif vide refusé localement');
-  assert(dialogues.some(d => /expliquez/i.test(d.message)));
-  await ouvrir(employe, '2026-09-02');
-  await demander(employe, 'Dépannage terminé à 17 h 30, fin à corriger.');
-  assert.equal(jour('2026-09-02').demande_etat, 'attente');
-  await ouvrir(employe, '2026-09-02');
-  await verrouille(employe, 'Demande en attente');
-  assert(!(await employe.locator('#mj-dem-ouvrir').isVisible()), 'Pas de demande en double');
-  assert.match(await employe.locator('#mj-dem-etat').innerText(), /en attente/i);
-  console.log('✓ Confirmation et approbation verrouillent immédiatement ; la demande attend la réponse du bureau');
-
+  await etatJour(employe,'2026-09-01',/validées/);
+  await etatJour(employe,'2026-09-02',/En vérification/);
+  await ouvrir(employe,'2026-09-02');
+  assert.doesNotMatch(await employe.innerText('#pointe-contenu'),/08:00|17:00/);
+  await verrouille(employe,'Heures non validées');
+  Object.assign(jour('2026-09-02'),{demande_etat:'attente',demande_motif:'Départ à 17 h 30',demande_le:'10.09.2026 09:00'});
   const bureau = await ecran('admin');
   await bureau.locator('[data-dem="E1|2026-09-02"]').click();
   assert.match(await bureau.locator('#mj-dem-admin-txt').innerText(), /17 h 30/);
@@ -210,35 +171,23 @@ try {
   await bureau.locator('#mj-dem-rep').fill('Merci de préciser la référence de l’intervention.');
   await bureau.locator('#mj-dem-refuser').click();
   await bureau.locator('#voile-jour.ouvert').waitFor({ state: 'hidden' });
-  await rafraichir(employe);
-  await ouvrir(employe, '2026-09-02');
-  await verrouille(employe, 'Demande refusée');
-  assert.match(await employe.locator('#mj-dem-etat').innerText(), /refusée/i);
-  assert.match(await employe.locator('#mj-dem-etat').innerText(), /référence/i);
-  await demander(employe, 'Intervention fictive HD-TEST, départ à 17 h 30.');
+  assert.equal(jour('2026-09-02').demande_etat,'refusee');
+  // Une ancienne demande doit toujours pouvoir être instruite au bureau.
+  Object.assign(jour('2026-09-02'),{demande_etat:'attente',demande_motif:'Intervention HD-TEST'});
   await rafraichir(bureau);
-  await bureau.locator('[data-dem="E1|2026-09-02"]').click();
-  await bureau.locator('#mj-dem-rep').fill('Correction autorisée, merci de confirmer ensuite.');
-  await bureau.locator('#mj-dem-accorder').click();
-  await bureau.locator('#voile-jour.ouvert').waitFor({ state: 'hidden' });
+  await bureau.click('[data-dem="E1|2026-09-02"]');
+  await bureau.fill('#mj-dem-rep','Correction prise en charge.');
+  await bureau.click('#mj-dem-accorder');
+  await bureau.locator('#voile-jour.ouvert').waitFor({state:'hidden'});
   await rafraichir(employe);
-  await ouvrir(employe, '2026-09-02');
-  assert(!(await employe.locator('#mj-af').isDisabled()), 'Accord : heure modifiable');
-  assert(await employe.locator('#mj-save').isVisible(), 'Accord : confirmation disponible');
-  for (const champ of ['mj-md','mj-mf','mj-ad','mj-af']) assert.equal(await employe.inputValue('#'+champ),'','Les heures en attente sont masquées');
-  await employe.locator('#mj-defaut').click();
-  await employe.locator('#mj-af').fill('17:30');
-  await employe.locator('#mj-rem').fill('Dépannage HD-TEST terminé à 17 h 30.');
-  await employe.locator('#mj-save').click();
-  await employe.locator('#voile-jour.ouvert').waitFor({ state: 'hidden' });
-  const sauvegarde = appels('enregistrer_jour').at(-1);
-  assert.equal(sauvegarde.args.p_apm_fin, '17:30');
-  assert.equal(jour('2026-09-02').confirme, true);
-  assert.equal(jour('2026-09-02').approuve, false);
-  await etatJour(employe, '2026-09-02', /approbation/i);
-  await ouvrir(employe, '2026-09-02');
-  await verrouille(employe, 'Correction reconfirmée');
-  console.log('✓ Refus expliqué sans déverrouiller ; accord puis correction reconfirmée et reverrouillée');
+  await ouvrir(employe,'2026-09-02');await verrouille(employe,'Consultation même après réouverture');
+  await ouvrir(bureau,'2026-09-02');
+  await bureau.fill('#mj-af','17:30');
+  await bureau.fill('#mj-rem','Intervention HD-TEST');
+  await bureau.click('#mj-save');
+  await bureau.waitForFunction(()=>MJ.pointage.apm_fin==='17:30'&&!document.getElementById('mj-save').disabled);
+  assert.equal(jour('2026-09-02').approuve,false);
+  await bureau.click('#mj-annuler');
 
   await rafraichir(bureau);
   await ouvrir(bureau, '2026-09-03');
@@ -259,7 +208,7 @@ try {
   await bureau.locator('#voile-jour.ouvert').waitFor({ state: 'hidden' });
   assert.equal(jour('2026-09-02').approuve, true, 'Le contrôle confirmé valide la correction');
   await rafraichir(employe);
-  await etatJour(employe, '2026-09-02', /approuvée/i);
+  await etatJour(employe, '2026-09-02', /validées/i);
   await ouvrir(employe, '2026-09-02');
   await verrouille(employe, 'Correction approuvée par le bureau');
   console.log('✓ Approbation directe du back office, confirmation annulable, résultat visible chez l’employé');
@@ -273,16 +222,16 @@ try {
   assert.equal(jour('2026-09-02').approuve,true);
   await rafraichir(employe);
   await ouvrir(employe,'2026-09-02');
-  assert.match(await employe.locator('#mj-decision-lue').innerText(),/8h00 approuvées.*0h30 refusées/);
-  assert.match(await employe.locator('#mj-decision-lue').innerText(),/Sans motif/);
+  assert.match(await employe.locator('#pointe-contenu .decision-resume').innerText(),/8h00 approuvées.*0h30 refusées/);
+  assert.match(await employe.locator('#pointe-contenu .decision-resume').innerText(),/Sans motif/);
   await verrouille(employe,'Approbation partielle');
   await ouvrir(bureau,'2026-09-02');
   await bureau.locator('#mj-decision-motif').fill('<img src=x onerror=alert(1)>');
   await bureau.locator('#mj-decision-save').click();
   await bureau.locator('#voile-jour.ouvert').waitFor({state:'hidden'});
   await rafraichir(employe);await ouvrir(employe,'2026-09-02');
-  assert.equal(await employe.locator('#mj-decision-lue img').count(),0);
-  assert.match(await employe.locator('#mj-decision-lue').innerText(),/onerror/);
+  assert.equal(await employe.locator('#pointe-contenu .decision-resume img').count(),0);
+  assert.match(await employe.locator('#pointe-contenu .decision-resume').innerText(),/onerror/);
   console.log('✓ Refus partiel sans motif, motif échappé, décision visible et journée verrouillée');
 
 
@@ -303,21 +252,19 @@ try {
   assert(!(await bureauOrdi.locator('#ong-equipe .equipe-mobile').isVisible()), 'Les fiches mobiles sont repliées sur ordinateur');
   await bureauOrdi.screenshot({ path: new URL('../work/essais/approbation-bureau-ordinateur.png', import.meta.url).pathname,
     fullPage: true });
-  for (const [date, demi, total] of [['2026-09-04','m','4h00'],['2026-09-05','a','4h00'],['2026-09-06','deux','0h00']]) {
-    await ouvrir(employe, date);
-    await employe.locator('#mj-defaut').click();
-    if (demi !== 'a') await employe.locator('#mj-zero-m').click();
-    if (demi !== 'm') await employe.locator('#mj-zero-a').click();
-    assert.equal(await employe.locator('#mj-total').innerText(), total);
-    assert(await employe.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-    await employe.locator('#mj-save').click();
-    await employe.locator('#voile-jour.ouvert').waitFor({state:'hidden'});
-    // La fermeture précède le rechargement des pointages : attendre sa fin avant réouverture.
-    await employe.waitForFunction(date=>S.pointages.some(p=>p.jour===date&&p.confirme)&&!document.getElementById('mj-save').disabled,date);
-    await ouvrir(employe, date);
-    if (demi !== 'a') assert.equal(await employe.locator('#mj-md').inputValue(), '');
-    if (demi !== 'm') assert.equal(await employe.locator('#mj-ad').inputValue(), '');
-    await verrouille(employe, 'Zéro confirmé');
+  for(const [date,demi,total] of [['2026-09-04','m','4h00'],['2026-09-05','a','4h00'],['2026-09-06','deux','0h00']]){
+    await ouvrir(bureau,date);
+    await bureau.click('#mj-defaut');
+    if(demi!=='a')await bureau.click('#mj-zero-m');
+    if(demi!=='m')await bureau.click('#mj-zero-a');
+    assert.equal(await bureau.innerText('#mj-total'),total);
+    await bureau.click('#mj-save');
+    await bureau.waitForFunction(date=>MJ.existe&&MJ.jour===date&&!document.getElementById('mj-save').disabled,date);
+    await bureau.click('#mj-annuler');
+    await ouvrir(bureau,date);
+    if(demi!=='a')assert.equal(await bureau.inputValue('#mj-md'),'');
+    if(demi!=='m')assert.equal(await bureau.inputValue('#mj-ad'),'');
+    await bureau.click('#mj-annuler');
   }
   await ouvrir(bureau, '2026-09-07');
   await bureau.locator('#mj-zero-m').click();

@@ -111,28 +111,10 @@ async function ouvrir(role) {
     ouvrirJour('E1', '2026-09-02');
   });
   await pg.waitForTimeout(400);
-  const q = await pg.locator('#mj-demande').innerText();
-  console.log('\n5. question visible sur la journée :', JSON.stringify(q.replace(/\s+/g, ' ').slice(0, 80)) + '…');
-  await pg.locator('#mj-defaut').click();
-  await pg.locator('#mj-md').fill('07:00');
-  await pg.locator('#mj-af').fill('18:00');
-  const alerte = await pg.locator('#mj-sup-alerte').isVisible();
-  const txtAlerte = await pg.locator('#mj-sup-alerte').innerText();
-  console.log('6. avertissement heures en plus    :', alerte ? JSON.stringify(txtAlerte.replace(/\s+/g,' ')) : 'INVISIBLE');
-
-  // Il écrit l'explication : l'avertissement doit disparaître.
-  await pg.locator('#mj-rem').fill('Déplacement Chavannes-de-Bogis');
-  await pg.waitForTimeout(200);
-  console.log('7. après explication, avertissement :', await pg.locator('#mj-sup-alerte').isVisible() ? 'ENCORE LÀ' : 'disparu');
-
-  // Il l'efface et enregistre : on doit lui demander confirmation.
-  await pg.locator('#mj-rem').fill('');
-  await pg.waitForTimeout(150);
-  appels.length = 0;
-  await pg.locator('#mj-save').click();
-  await pg.waitForTimeout(600);
-  console.log('8. enregistrer sans motif           :', appels.length ? JSON.stringify(appels[0].dialogue) : 'AUCUNE QUESTION POSÉE');
-  const enreg = await pg.evaluate(() => window.__appels.filter(a => a.nom === 'enregistrer_jour').length);
-  console.log('9. il a pu passer outre             :', enreg > 0 ? 'oui (comme demandé)' : 'NON — bloqué');
+  assert(await pg.isVisible('#pointe-contenu [data-signaler]'));
+  assert(!await pg.isVisible('#mj-save'));
+  await pg.click('#pointe-fermer');
+  await pg.click('#q-tete');
+  assert(await pg.isVisible('#emp-msg-texte'));
   await nav.close();
 }

@@ -9,7 +9,11 @@ commit, interface. Continue en français.
 
 ---
 
-## 1. Ce que c'est
+## Priorité aux règles du 29 décembre 2026
+
+L’équipe utilise deux rôles actifs. Le bureau gère les feuilles préparées à partir de Logifleet et les valide. Les employés consultent leurs propres heures validées et peuvent signaler une erreur par message daté. Aucun pointage ni modification des heures depuis un compte employé. Les champs pointage_actif et les plages servent encore au bureau. Le compte de démonstration et la comptabilité sont retirés. Les anciennes descriptions et les scénarios SQL de saisie employé antérieurs à cette décision sont historiques. Pour les accès, exécuter consultation_heures.sql et retrait_acces.sql dans une base de test vide. Ne jamais renouveler les liens sans demande.
+
+## 1. Ce que c'est (historique)
 
 Application de feuilles de temps d'une petite entreprise de dépannage à Genève
 (ferblanterie, sanitaire, chauffage, vitrerie).

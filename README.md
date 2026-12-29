@@ -1,7 +1,6 @@
 # ⏱️ Horaires
 
-Feuilles de temps d'une entreprise de dépannage genevoise : les techniciens
-saisissent leurs journées depuis leur téléphone, le back office les valide et exporte les jours approuvés.
+Feuilles de temps d'une entreprise de dépannage genevoise : le bureau contrôle les horaires préparés à partir de Logifleet, les valide et exporte les jours approuvés. Les employés consultent leurs heures validées et peuvent poser une question liée à une date.
 Les comptes désactivés conservent leur historique. L’accès comptabilité a été retiré.
 
 **En production** → <https://horairesdubois.github.io/horaires/>

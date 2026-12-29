@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 // Essai tactile sur téléphone (390×844, écran tactile, serveur simulé).
 // Lancer : npm i playwright && node tests/boutons-technicien.mjs
 import { chromium } from 'playwright';
@@ -35,85 +36,18 @@ const poser = async () => { await pg.evaluate(()=>{
   S.jourSel='2026-09-07';S.vueEmp='aujourdhui';S.moisDeplie=false;S.qOuvert=false;renderEmp();renderMsgEmp();});
   await pg.waitForTimeout(250); };
 
-// Signature de l'écran : si rien ne change et qu'aucun appel ne part, le bouton est mort.
-const empreinte = () => pg.evaluate(()=>({
-  rpc: window.__rpc.length,
-  html: document.getElementById('v-emp').innerHTML.length + '|' +
-        document.getElementById('js-date').textContent + '|' + S.jourSel + '|' +
-        S.mois + '|' + S.moisDeplie + '|' + S.qOuvert + '|' + S.vueEmp,
-  modale: ['voile-jour','voile-emp','voile-det'].filter(v=>document.getElementById(v)
-            .classList.contains('ouvert')).join(',') }));
 
-async function tester(nom, sel, avant) {
-  if (avant) await avant();
-  const a = await empreinte();
-  const n = await pg.locator(sel).count();
-  if (!n) return console.log('  ⊘', nom.padEnd(34), 'absent de l’écran');
-  try { await pg.locator(sel).first().tap({ timeout: 2500 }); }
-  catch (e) { return console.log('  ✗', nom.padEnd(34), 'INTAPABLE : ' + e.message.split('\n')[0].slice(0,60)); }
-  await pg.waitForTimeout(450);
-  const b = await empreinte();
-  const bouge = b.rpc > a.rpc || b.html !== a.html || b.modale !== a.modale;
-  console.log(bouge ? '  ✓' : '  ✗ MORT', nom.padEnd(34),
-    (b.rpc > a.rpc ? '+' + (b.rpc - a.rpc) + ' appel(s) ' : '') +
-    (b.modale !== a.modale ? 'modale:' + (b.modale||'fermée') + ' ' : '') +
-    (b.html !== a.html && b.rpc === a.rpc && b.modale === a.modale ? 'écran modifié' : ''));
-}
-
-console.log('ÉCRAN TECHNICIEN');
-await poser(); await tester('Enregistrer l’horaire normal', '#btn-pointer');
-await poser(); await tester('Corriger l’horaire / absence', '#btn-modifier-jour');
-await poser(); await tester('Bande : toucher le 2', '[data-j="2026-09-02"]',
-  () => pg.locator('#emp-semaine-prev').tap());
-await poser(); await tester('Semaine précédente', '#emp-semaine-prev');
-await poser(); await tester('Semaine suivante', '#emp-semaine-next');
-await poser(); await tester('Tout saisir', '#btn-remplir', () => pg.locator('#btn-tout-mois').tap());
-await poser(); await tester('Détail du mois', '#btn-tout-mois');
-await tester('Une ligne du détail', '.jour-ligne');
-await poser(); await tester('Ces derniers jours : une ligne', '.dj');
-await poser(); await tester('Questions (ouvrir)', '#q-tete');
-await tester('Envoyer ma question', '#emp-msg-envoyer', async () => {
-  await pg.evaluate(()=>empChangerVue('questions'));
-  await pg.waitForTimeout(200);
-  await pg.locator('#emp-msg-texte').fill('Essai');
-});
-
-console.log('\nFENÊTRE DE SAISIE');
 await poser();
-await pg.locator('#btn-modifier-jour').tap(); await pg.waitForTimeout(350);
-const dansModale = async (nom, sel) => {
-  const a = await pg.evaluate(()=>document.querySelector('#voile-jour .modale').innerHTML.length + '|' +
-    ['mj-md','mj-mf','mj-ad','mj-af','mj-rem'].map(i=>document.getElementById(i).value).join(','));
-  try { await pg.locator(sel).first().tap({timeout:2500}); }
-  catch(e){ return console.log('  ✗', nom.padEnd(34), 'INTAPABLE'); }
-  await pg.waitForTimeout(300);
-  const b = await pg.evaluate(()=>document.querySelector('#voile-jour .modale').innerHTML.length + '|' +
-    ['mj-md','mj-mf','mj-ad','mj-af','mj-rem'].map(i=>document.getElementById(i).value).join(','));
-  const ouverte = await pg.evaluate(()=>document.getElementById('voile-jour').classList.contains('ouvert'));
-  console.log((a!==b||!ouverte)?'  ✓':'  ✗ MORT', nom.padEnd(34),
-    (!ouverte?'fenêtre fermée':(a!==b?'champs modifiés':'aucun effet')));
-};
-// « Journée type » ne se voit que sur une journée qui n'a PAS déjà cet horaire :
-// une journée vide est pré-remplie à l'ouverture, l'appui n'y change rien.
-await pg.evaluate(()=>{document.getElementById('voile-jour').classList.remove('ouvert');
-  S.jourSel='2026-09-04';renderEmp();ouvrirJour(S.moi.id,'2026-09-04');});
-await pg.waitForTimeout(350);
-console.log('  (le 4 est rouvert, les heures doivent être ressaisies)');
-await dansModale('Journée type', '#mj-defaut');
-console.log('     champs après appui :', await pg.evaluate(()=>['mj-md','mj-mf','mj-ad','mj-af']
-   .map(i=>document.getElementById(i).value).join(' · ')));
-await dansModale('+ 1 heure', '#mj-plus1');
-await dansModale('⏱ maintenant (matin début)', '.now[data-cible="mj-md"]');
-await dansModale('Enregistrer', '#mj-save');
-await poser();
-await pg.locator('#btn-modifier-jour').tap(); await pg.waitForTimeout(350);
-await dansModale('Annuler', '#mj-annuler');
-await poser();
-// Suppression d'une journée encore modifiable ; les journées confirmées sont
-// volontairement verrouillées, ce que vérifie circuit-approbation.mjs.
-await pg.evaluate(()=>ouvrirJour(S.moi.id,'2026-09-04')); await pg.waitForTimeout(300);
-await dansModale('Supprimer', '#mj-suppr');
-
-console.log('\nDÉCONNEXION');
-await poser(); await tester('Se déconnecter', '#btn-sortir-emp');
+await pg.tap('#emp-voir-mois');
+assert(await pg.isVisible('#emp-liste'));
+await pg.tap('#emp-liste [data-jour="2026-09-01"]');
+assert(await pg.isVisible('[data-signaler]'));
+await pg.tap('#pointe-fermer');
+await pg.tap('#q-tete');
+await pg.fill('#emp-msg-texte','Essai');
+await pg.tap('#emp-msg-envoyer');
+await pg.waitForFunction(()=>window.__rpc.includes('message_ecrire'));
+await pg.tap('#emp-nav-aujourdhui');
+assert(await pg.isVisible('#emp-total'));
+assert(!await pg.evaluate(()=>window.__rpc.some(n=>['pointage_pointer','enregistrer_jour','supprimer_jour'].includes(n))));
 await nav.close();
