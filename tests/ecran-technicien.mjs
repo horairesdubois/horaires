@@ -38,11 +38,7 @@ await pg.waitForTimeout(400);
 const D = new URL('../work/essais/', import.meta.url).pathname;
 await pg.screenshot({ path: D + 'tech-1.png' });
 
-assert.equal(await pg.locator('#derniers-liste button').count(),3);
+assert.equal(await pg.locator('.emp-jour').count(),3);
 assert.equal(await pg.locator('[data-pointe-action], #btn-pointer').count(),0);
-await pg.click('#btn-tout-mois');
-await pg.click('#emp-liste [data-jour="2026-09-01"]');
-assert.match(await pg.innerText('#pointe-contenu'),/8h00 validées/);
-await pg.click('#pointe-fermer');
-assert.equal(await pg.locator('#emp-liste button').count(),30);
+assert.match(await pg.innerText('[data-jour="2026-09-01"] .retenu'),/8 h 00/);
 await nav.close();

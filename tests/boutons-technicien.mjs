@@ -33,21 +33,13 @@ await pg.waitForTimeout(900);
 const poser = async () => { await pg.evaluate(()=>{
   ['voile-jour','voile-emp','voile-det'].forEach(v=>document.getElementById(v).classList.remove('ouvert'));
   S.annee=2026;S.mois=9;S.auj='2026-09-07';
-  S.jourSel='2026-09-07';S.vueEmp='aujourdhui';S.moisDeplie=false;S.qOuvert=false;renderEmp();renderMsgEmp();});
+  S.jourSel='2026-09-07';S.vueEmp='aujourdhui';S.moisDeplie=false;S.qOuvert=false;renderEmp();});
   await pg.waitForTimeout(250); };
 
 
 await poser();
-await pg.tap('#btn-tout-mois');
-assert(await pg.isVisible('#emp-liste'));
-await pg.tap('#emp-liste [data-jour="2026-09-01"]');
-assert(await pg.isVisible('.detail-emp'));assert.equal(await pg.locator('.detail-emp button').count(),0);
-await pg.tap('#pointe-fermer');
-await pg.tap('#q-tete');
-await pg.fill('#emp-msg-texte','Essai');
-await pg.tap('#emp-msg-envoyer');
-await pg.waitForFunction(()=>window.__rpc.includes('message_ecrire'));
-await pg.tap('#emp-nav-aujourdhui');
-assert(await pg.isVisible('#emp-total'));
-assert(!await pg.evaluate(()=>window.__rpc.some(n=>['pointage_pointer','enregistrer_jour','supprimer_jour'].includes(n))));
+await pg.locator('.emp-jour').first().tap();
+assert(!await pg.isVisible('#voile-pointe'));
+assert.equal(await pg.locator('#v-emp button').count(),3);
+assert(!await pg.evaluate(()=>window.__rpc.some(n=>['messages_lire','message_ecrire','pointage_pointer','enregistrer_jour','supprimer_jour'].includes(n))));
 await nav.close();

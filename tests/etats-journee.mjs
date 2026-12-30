@@ -22,10 +22,11 @@ await pg.addInitScript(({D,PTG})=>{
 await pg.goto(new URL('../app/index.html', import.meta.url).href);
 await pg.waitForTimeout(1000);
 const R=new URL('../work/essais/', import.meta.url).pathname;
-await pg.evaluate(()=>{S.annee=2026;S.mois=9;S.auj='2026-09-07';empChangerVue('mois');});
-for(const [date,lib] of [['01','8h00 validées'],['02','En vérification'],['04','En vérification'],['07','Sans feuille']]){
- const el=pg.locator('#emp-liste [data-jour="2026-09-'+date+'"]');
- if(!(await el.getAttribute('aria-label')).includes(lib))throw Error('Statut erroné '+date);
+await pg.evaluate(()=>{S.annee=2026;S.mois=9;S.auj='2026-09-07';renderEmp();});
+for(const [date,lib] of [['01','8 h 00'],['02','En vérification'],['04','En vérification']]){
+ const el=pg.locator('.emp-jour[data-jour="2026-09-'+date+'"]');
+ if(!(await el.innerText()).includes(lib))throw Error('Statut erroné '+date);
 }
+if(await pg.locator('.emp-jour[data-jour="2026-09-07"]').count())throw Error('Jour vide affiché');
 await pg.screenshot({path:R+'etats.png'});
 await nav.close();
