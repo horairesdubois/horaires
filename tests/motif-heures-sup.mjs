@@ -113,7 +113,6 @@ async function ouvrir(role) {
   await pg.waitForTimeout(400);
   assert(!await pg.isVisible('#voile-pointe'));
   assert(!await pg.isVisible('#mj-save'));
-  await pg.click('#q-tete');
-  assert(await pg.isVisible('#emp-msg-texte'));
+  assert.equal(await pg.locator('#v-emp textarea').count(),0);
   await nav.close();
 }

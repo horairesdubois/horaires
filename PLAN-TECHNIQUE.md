@@ -3194,3 +3194,7 @@ Le bureau peut valider le total affiché sans ouvrir la feuille. La confirmation
 ## 30 décembre 2026 — Consultation employé
 
 Le total du mois daté et les sous-totaux par semaine portent sur les heures validées du mois sélectionné. Les jours en vérification restent inaccessibles dans la liste et le calendrier. Les détails validés sont en lecture seule. Mes échanges centralise les questions. Aucun changement des accès ou de la base.
+
+## 30 décembre 2026 — Liste employé unique
+
+La liste mensuelle groupée par semaine remplace les fiches, le calendrier et les échanges côté employé. Les dates en vérification affichent seulement le statut. Les décisions partielles sont visibles dans la liste. La vue ne charge plus de messages. Le bureau conserve son historique. Aucune donnée supprimée.

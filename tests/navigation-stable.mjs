@@ -75,7 +75,7 @@ try{
    console.log('Vérification '+role+' '+largeur);
    const pg=await ecran(role,largeur);
    const emp=role==='employe',prefixe=emp?'emp':'adm';
-   if(emp){await pg.locator('#btn-tout-mois').click();}
+
    if(!emp)await pg.click('#equipe-semaine');
    const sels=emp?['#emp-prev','#emp-next']:['#adm-prev','#adm-next','#equipe-prev','#equipe-suiv'];
    await stable(pg,sels,async()=>{

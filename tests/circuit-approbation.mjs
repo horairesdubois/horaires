@@ -135,24 +135,28 @@ async function ecran(role, largeur = 390) {
 }
 async function ouvrir(page, date) {
   await page.evaluate(j => ouvrirJour('E1', j), date);
-  if(await page.isVisible('#voile-pointe.ouvert'))return;
+  if(await page.isVisible('#v-emp')){
+    assert(!await page.isVisible('#voile-pointe.ouvert'));
+    await page.locator('.emp-jour[data-jour="'+date+'"]').waitFor();
+    return;
+  }
   await page.locator('#voile-jour.ouvert').waitFor({ state: 'visible' });
   const options=page.locator('#voile-jour details').filter({has:page.locator('#mj-decision')});
   if(await options.isVisible())await options.locator('summary').click();
 }
 async function verrouille(page,message){
-  assert.equal(await page.locator('#pointe-contenu input, #pointe-contenu select').count(),0,message);
+  assert.equal(await page.locator('#derniers-liste input, #derniers-liste select, #derniers-liste button').count(),0,message);
   assert(!await page.isVisible('#mj-save'));
   await page.evaluate(async()=>{await sauverJour();await supprimerJour();});
   assert.equal(appels('enregistrer_jour').length+appels('supprimer_jour').length,0);
-  await page.click('#pointe-fermer');
+
 }
 async function rafraichir(page) {
   await page.evaluate(async () => { fermerJour(); fermerDetails(); await charger(); });
 }
 async function etatJour(page,date,attendu){
-  await page.evaluate(()=>empChangerVue('mois'));
-  assert.match(await page.locator('#emp-liste [data-jour="'+date+'"]').getAttribute('aria-label'),attendu);
+  const el=page.locator('.emp-jour[data-jour="'+date+'"]');
+  assert.match(await el.locator('.retenu').count()?'validées':await el.innerText(),attendu);
 }
 
 try {
@@ -160,7 +164,7 @@ try {
   await etatJour(employe,'2026-09-01',/validées/);
   await etatJour(employe,'2026-09-02',/En vérification/);
   await ouvrir(employe,'2026-09-02');
-  assert.doesNotMatch(await employe.innerText('#pointe-contenu'),/08:00|17:00/);
+  assert.doesNotMatch(await employe.innerText('.emp-jour[data-jour="2026-09-02"]'),/08:00|17:00/);
   await verrouille(employe,'Heures non validées');
   Object.assign(jour('2026-09-02'),{demande_etat:'attente',demande_motif:'Départ à 17 h 30',demande_le:'10.09.2026 09:00'});
   const bureau = await ecran('admin');
@@ -222,16 +226,16 @@ try {
   assert.equal(jour('2026-09-02').approuve,true);
   await rafraichir(employe);
   await ouvrir(employe,'2026-09-02');
-  assert.match(await employe.locator('#pointe-contenu .decision-resume').innerText(),/8h00 approuvées.*0h30 refusées/);
-  assert.match(await employe.locator('#pointe-contenu .decision-resume').innerText(),/Sans motif/);
+  assert.match(await employe.locator('.emp-jour[data-jour="2026-09-02"] .decision-resume').innerText(),/8h00 approuvées.*0h30 refusées/);
+  assert.match(await employe.locator('.emp-jour[data-jour="2026-09-02"] .decision-resume').innerText(),/Sans motif/);
   await verrouille(employe,'Approbation partielle');
   await ouvrir(bureau,'2026-09-02');
   await bureau.locator('#mj-decision-motif').fill('<img src=x onerror=alert(1)>');
   await bureau.locator('#mj-decision-save').click();
   await bureau.locator('#voile-jour.ouvert').waitFor({state:'hidden'});
   await rafraichir(employe);await ouvrir(employe,'2026-09-02');
-  assert.equal(await employe.locator('#pointe-contenu .decision-resume img').count(),0);
-  assert.match(await employe.locator('#pointe-contenu .decision-resume').innerText(),/onerror/);
+  assert.equal(await employe.locator('.emp-jour[data-jour="2026-09-02"] .decision-resume img').count(),0);
+  assert.match(await employe.locator('.emp-jour[data-jour="2026-09-02"] .decision-resume').innerText(),/onerror/);
   console.log('✓ Refus partiel sans motif, motif échappé, décision visible et journée verrouillée');
 
 
