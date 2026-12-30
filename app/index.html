@@ -1104,6 +1104,42 @@ html{scrollbar-gutter:stable}
 }
 
 </style>
+<style>
+#v-admin .ctrl-bas .secondaire{background:white;color:var(--bleu);border:1px solid var(--ligne)}
+#v-admin .ctrl-bas .secondaire:hover{background:#edf3ff}
+#v-admin .ctrl-bas [data-confirmer-jour]:hover{background:#103f94}
+#voile-jour .mj,#voile-pointe .pointe-dialogue:has(.revue-controle){
+ --ligne:#dfe6f0;--gris:#566981;--bleu:#1854bd;--carte:#f7f9fc;
+ background:white;color:#172b48;font-variant-numeric:tabular-nums;max-width:660px;
+ box-shadow:0 18px 70px #0b285433}
+:is(#voile-jour,#voile-pointe) .revue-navigation{margin:0 0 14px;min-height:54px;background:#f5f7fb;border:1px solid var(--ligne);padding:5px;border-radius:14px}
+:is(#voile-jour,#voile-pointe) .revue-navigation .btn,#voile-jour .champ-h,#mj-annuler{
+ background:white;border:1px solid var(--ligne);color:#163b75;border-radius:10px}
+#voile-jour .mj-tete{align-items:center;padding:2px 0 12px;border-bottom:1px solid var(--ligne)}
+#mj-total{background:#e8f0ff;color:#1854bd;padding:9px 12px;border-radius:12px}
+#voile-jour .demi,#voile-jour .absence-rapide,#pointe-contenu .revue-controle :is(.pointe-saisie,.revue-validation){
+ background:#f7f9fc;border:1px solid var(--ligne);border-radius:14px;padding:14px}
+#voile-jour #mj-absence{margin:0 0 10px;padding:0 12px}
+#voile-jour #mj-absence[open]{padding-bottom:12px}
+#voile-jour .mj-tete:has(#mj-emp){gap:8px}
+#voile-jour .titre-demi{color:#172b48;font-size:15px;letter-spacing:0;text-transform:none}
+#voile-jour select.statut{background:white}
+#voile-jour .champ-h{min-height:46px;padding-inline:8px}
+#voile-jour .champ-h:focus-within{border-color:#1854bd}
+#voile-jour .champ-h label{font-size:12px}
+#voile-jour .champ-h input{font-weight:600;color:#172b48}
+#voile-jour .mj-corps>details{border-top:1px solid var(--ligne);margin-top:10px}
+#voile-jour .mj-corps>details>summary{padding:13px 0;font-size:14px;font-weight:600;color:#164894;cursor:pointer}
+#voile-jour .mj-barre{background:white}
+#voile-jour #mj-save{flex:2;background:#edf3ff;color:#133f88}
+#voile-jour #mj-approuver,#pointe-contenu [data-decider-pointe]{background:#1854bd;color:white;border-radius:11px;min-height:46px}
+@media(max-width:540px){
+ #voile-jour .demi{padding:9px}
+ #voile-jour .champ-h{padding-inline:3px}
+ #voile-jour .mj-barre .btn{padding:10px 6px;font-size:14px}
+ #mj-total{font-size:18px;padding:8px}
+}
+</style>
 </head>
 <body>
 
@@ -1223,14 +1259,14 @@ html{scrollbar-gutter:stable}
 
     <button class="btn sec large" id="mj-pointer" type="button" hidden>Pointer / corriger un pointage</button>
     <div class="mj-corps">
-      <section id="mj-absence" class="absence-rapide" hidden>
-        <h3>Absence</h3>
+      <details id="mj-absence" class="absence-rapide" hidden>
+        <summary>Indiquer une absence</summary>
         <label for="absence-periode">Durée</label>
         <select id="absence-periode"><option value="jour">Journée entière</option><option value="matin">Matin uniquement</option><option value="apm">Après-midi uniquement</option></select>
         <label for="absence-motif">Motif</label><select id="absence-motif"></select>
         <button type="button" class="btn sec" id="absence-appliquer">Appliquer l’absence</button>
         <p class="muet">Vérifiez les statuts et les heures ci-dessous, puis enregistrez. Les pointages remplacés restent dans l’historique.</p>
-      </section>
+      </details>
       <div class="demi">
         <div class="demi-l">
           <span class="titre-demi">Matin</span>
@@ -2421,6 +2457,8 @@ function ouvrirJour(empId, jour, absence=false) {
   MJ.absenceRequete=null;MJ.absenceSignature=null;
   MJ.absencePointage=admin&&!!cibleGuide?.pointage_actif&&(!p||!!p.pointe_evenements);
   $('mj-absence').hidden=!admin;
+  $('mj-absence').open=absence;
+  $('mj-absence').parentElement.scrollTop=0;
   $('absence-periode').value='jour';
   $('absence-motif').value='vacances';
   // Un oubli de fin sur un jour passé ne doit pas verrouiller les heures du bureau.
@@ -2459,7 +2497,7 @@ function ouvrirJour(empId, jour, absence=false) {
   const e = admin ? S.employes.find(x => x.id === empId) : S.moi;
   const ferJour = ferieGE(jour);
   const infosJour = [];
-  if (admin && e) infosJour.push(nomComplet(e));
+  if (admin && e) {infosJour.push($('mj-titre').textContent);$('mj-titre').textContent=nomComplet(e);}
   if (ferJour) infosJour.push('🎉 Jour férié officiel : ' + ferJour);
   $('mj-emp').textContent = infosJour.join(' · ');
   $('mj-md').value = p ? (p.matin_debut || '') : '';
@@ -3455,6 +3493,8 @@ function controleEquipe(actifs,jours,map,auj){
     const amplitude=segments.length?segments.at(-1)[1]-segments[0][0]:null;
     const interruptions=segments.reduce((n,[d],k)=>k?n+Math.max(0,d-segments[k-1][1]):0,0);
     const mesure=(lib,min)=>'<div><small>'+lib+'</small><strong>'+(min==null?'—':fmtMin(min))+'</strong></div>';
+    const rapide=S.moi.role==='admin' && p?.version_decision && !p.approuve && !p.pointe_attente &&
+      p.demande_etat!=='attente' && (!(p.pointe_evenements||p.pointe_etat)||p.pointe_etat==='termine');
     detail.innerHTML='<div class="ctrl-nom">'+avatarBureau(e,actifs.indexOf(e))+'<div><h3>'+esc(nomComplet(e))+'</h3><small>'+esc(empDateLongue(j.iso))+'</small></div><span class="etiquette e'+priorite+'">'+etat+'</span></div>'+
       '<div class="ctrl-mesures">'+mesure(p?.approuve?'Heures validées':'Heures à vérifier',p?total:null)+mesure('Amplitude',amplitude)+mesure('Interruptions',segments.length?interruptions:null)+'</div>'+
       '<h4>Déroulé de la journée</h4><ul>'+parcours+'</ul>'+
@@ -3464,7 +3504,8 @@ function controleEquipe(actifs,jours,map,auj){
       (p?.remarque?'<p class="note-jour">'+esc(p.remarque)+'</p>':'')+
       (p?.demande_motif&&p.demande_etat==='attente'?'<p class="note-jour">'+esc(p.demande_motif)+'</p>':'')+
       htmlDecisionHeures(p)+'<div class="ctrl-bas">'+
-      '<button data-interroger aria-expanded="false">Poser une question</button><button class="btn" data-ouvrir-fiche>Ouvrir la feuille</button></div><div class="ctrl-question" hidden></div>';
+      '<button data-interroger aria-expanded="false">Poser une question</button><button class="btn'+(rapide?' secondaire':'')+'" data-ouvrir-fiche>Ouvrir la feuille</button>'+
+      (rapide?'<button class="btn" data-confirmer-jour>Confirmer '+fmtMin(total)+'</button>':'')+'</div><div class="ctrl-question" hidden></div>';
     const question=detail.querySelector('.ctrl-question');
     const bouton=detail.querySelector('[data-interroger]');
     bouton.onclick=()=>{
@@ -3476,6 +3517,20 @@ function controleEquipe(actifs,jours,map,auj){
       bouton.setAttribute('aria-expanded',String(!question.hidden));
       if(!question.hidden)question.querySelector('textarea').focus();
     };
+    detail.querySelector('[data-confirmer-jour]')?.addEventListener('click',async ev=>{
+      const btn=ev.currentTarget;
+      if(btn.disabled||!confirm('Confirmer '+fmtMin(total)+' pour '+nomComplet(e)+' le '+empDateLongue(j.iso)+' ?'+
+        (sup?'\nDont '+fmtMin(sup)+' supplémentaires.':'')+'\nLa journée sera verrouillée.'))return;
+      btn.disabled=true;
+      try{
+        const res=await rpc('admin_decider_heures',{p_token:S.token,p_employe:e.id,p_jour:j.iso,
+          p_minutes_approuvees:total,p_motif:'',p_version:p.version_decision});
+        if(!res.ok){if(res.erreur==='session')return sessionPerdue();toast(res.erreur,4500);return;}
+        toast(fmtMin(total)+' validées · '+nomComplet(e));
+        await charger();
+      }catch(err){toast(err.message);}
+      finally{btn.disabled=false;}
+    });
     detail.querySelector('[data-ouvrir-fiche]').onclick=()=>ouvrirJour(e.id,j.iso);
   }
   Array.from(el.children).forEach((b,i)=>b.onclick=()=>afficherFiche(i));

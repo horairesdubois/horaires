@@ -3186,3 +3186,7 @@ Le bureau ouvre le mois en cours. Le calendrier sur sept colonnes reprend les fe
 Un clic sur les heures ouvre la journée dans « Contrôle des heures ». Le volet se filtre par employé et par état. L’amplitude va du début de la première plage à la fin de la dernière. Les interruptions sont calculées entre les plages, indépendamment des refus. Un clic sur un numéro de jour ouvre la semaine et la chronologie des plages. Une semaine à cheval sur deux mois conserve le découpage par mois des feuilles existantes.
 
 Le sélecteur propose le mois souhaité dans l’année affichée et les deux années voisines. « Ce mois » revient à la période courante selon la date du serveur. Sur téléphone, le bureau garde les fiches par employé. Aucun changement des liens, des droits, des données, de la validation ou de l’espace employé.
+
+## 30 décembre 2026 — Confirmation depuis le contrôle
+
+Le bureau peut valider le total affiché sans ouvrir la feuille. La confirmation reprend le nom, la date, la durée et les éventuelles heures supplémentaires. La même fonction admin_decider_heures contrôle la version de la journée. Les demandes en attente et pointages incomplets restent à traiter dans la feuille. Les champs d’absence se déplient à la demande pour laisser les horaires visibles.
