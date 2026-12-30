@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://ijfkttmezryvbjsuysbl.supabase.co; script-src 'sha256-jSZIqh8RKAWmtoiuiPALs0NPD7DXCBVhPDms4K91eQg=' https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://ijfkttmezryvbjsuysbl.supabase.co; script-src 'sha256-N6z2536zhcQPbgT+D98C7R3kDBl25aXoYueT7Dlcjek=' https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#013384">
@@ -1156,6 +1156,17 @@ html{scrollbar-gutter:stable}
  #mj-total{font-size:18px;padding:8px}
 }
 </style>
+<style>
+#v-emp #derniers-liste{padding:0;background:transparent;border:0}
+.emp-semaine{background:white;border:1px solid var(--ligne);border-radius:15px;overflow:hidden;margin-bottom:12px}
+.emp-semaine h3,.detail-emp .emp-plage{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:11px 13px;background:#edf3fb;color:#163b70;margin:0;font-size:13px;font-weight:600}
+.emp-semaine h3 span{color:#1854bd;font-variant-numeric:tabular-nums}
+#v-emp .emp-semaine button{padding-inline:12px}
+#v-emp .emp-semaine button:disabled,#emp-liste .attente:disabled{opacity:1;cursor:default;pointer-events:none}
+#v-emp .emp-semaine button:disabled{background:white;color:var(--gris)}
+.detail-emp .emp-plage{border-radius:10px;font-size:16px;margin-top:8px;font-variant-numeric:tabular-nums}
+.detail-emp .emp-plage b{color:#1854bd}
+</style>
 </head>
 <body>
 
@@ -1204,8 +1215,8 @@ html{scrollbar-gutter:stable}
 
     <section id="emp-vue-questions" aria-label="Questions au back office" hidden>
       <div class="emp-questions-carte">
-        <h2>Questions et demandes</h2>
-        <div class="emp-sous-titre">Le bureau vous répond ici.</div>
+        <h2>Mes échanges</h2>
+        <div class="emp-sous-titre">Posez une question au bureau.</div>
         <div id="q-corps" hidden>
           <div class="muet" style="margin:12px 0 8px" id="emp-msg-aide"></div>
           <div id="emp-msg-fil"></div>
@@ -2025,6 +2036,11 @@ function renderEmp() {
   const lignes=jours.map(j=>map[j.iso]).filter(Boolean), valides=lignes.filter(p=>p.approuve===true);
   const total=valides.reduce((n,p)=>n+minutesApprouvees(p),0);
   const n=valides.length;
+  if(pointeDialogue?.consultation && map[pointeDialogue.jour]?.approuve!==true){
+    pointeDialogue=null;
+    $('voile-pointe').classList.remove('ouvert');
+    $('pointe-contenu').replaceChildren();
+  }
   $('emp-identite-nom').textContent=nomComplet(S.moi);
   $('btn-sortir-emp').textContent=((S.moi.prenom||'').slice(0,1)+(S.moi.nom||'').slice(0,1)).toUpperCase()||'ME';
   $('emp-mois-lib').textContent=MOIS[S.mois-1]+' '+S.annee;
@@ -2036,21 +2052,36 @@ function renderEmp() {
   $('emp-vue-questions').hidden=S.vueEmp!=='questions';
   document.querySelectorAll('#v-emp [data-emp-vue]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.empVue===S.vueEmp)));
   document.querySelectorAll('#v-emp [data-emp-icone]').forEach(e=>{e.innerHTML=icone(e.dataset.empIcone);});
-  $('emp-periode').textContent='Heures validées';
+  $('emp-periode').textContent='Heures validées · '+MOIS[S.mois-1]+' '+S.annee;
   $('emp-total').textContent=n?fmtMin(total).replace('h',' h '):'—';
   $('emp-nombre').textContent=(n?n+' journée'+(n>1?'s':'')+' validée'+(n>1?'s':''):'Aucune journée validée')+
     (lignes.length>n?' · '+(lignes.length-n)+' en vérification':'');
   // Seules les feuilles du compte reçues pour le mois sont présentées.
-  $('derniers-liste').innerHTML=lignes.slice().reverse().map(p=>{
+  const ligneJour=p=>{
     const ok=p.approuve===true;
     const lib=ok?fmtMin(minutesApprouvees(p)).replace('h',' h '):'En vérification';
     const horaires=ok?segmentsJour(p).map(([d,f])=>fmtHM(d)+'–'+fmtHM(f)):[];
     if(ok)for(const t of new Set([p.matin_type,p.apm_type])){
       if(t!=='travail'&&Object.hasOwn(TYPES,t))horaires.push(TYPES[t]);
     }
-    return '<button data-jour="'+esc(p.jour)+'"><span>'+esc(empDateLongue(p.jour))+
+    return '<button '+(ok?'':'disabled ')+'data-jour="'+esc(p.jour)+'"><span>'+esc(empDateLongue(p.jour))+
       (horaires.length?'<small>'+esc(horaires.join(' · '))+'</small>':'')+
-      '</span><span class="'+(ok?'retenu':'encours')+'">'+(ok?icone('valide'):'')+lib+'</span>'+icone('chevron-right')+'</button>';
+      '</span><span class="'+(ok?'retenu':'encours')+'">'+(ok?icone('valide'):'')+lib+'</span>'+(ok?icone('chevron-right'):'')+'</button>';
+  };
+  // Les semaines sont limitées aux dates du mois affiché.
+  const semaines=[];
+  for(const j of jours){
+    if(j.num===1||j.js===1)semaines.push([]);
+    semaines.at(-1).push(j);
+  }
+  $('derniers-liste').innerHTML=semaines.reverse().map(semaine=>{
+    const feuilles=semaine.map(j=>map[j.iso]).filter(Boolean).reverse();
+    if(!feuilles.length)return '';
+    const retenues=feuilles.filter(p=>p.approuve===true);
+    const duree=retenues.reduce((n,p)=>n+minutesApprouvees(p),0);
+    const plage=(semaine.length===1?'Le ':'Du '+semaine[0].num+' au ')+semaine.at(-1).num+' '+MOIS[S.mois-1];
+    return '<section class="emp-semaine"><h3>'+plage+'<span>'+(retenues.length?fmtMin(duree)+' validées':'')+'</span></h3>'+
+      feuilles.map(ligneJour).join('')+'</section>';
   }).join('')||'<p class="sans-feuille">Aucune feuille disponible pour ce mois.</p>';
   $('emp-mois-total').textContent=n?fmtMin(total):'—';
   $('emp-attente').textContent=String(lignes.length-n);
@@ -2063,7 +2094,7 @@ function renderEmp() {
       const p=map[j.iso], etat=p?.approuve===true?'valide':p?'attente':'vide';
       const lib=p?.approuve===true?fmtMin(minutesApprouvees(p))+' validées':p?'En vérification':ferieGE(j.iso)||'Sans feuille';
       return '<button class="date-emp '+etat+'" data-jour="'+j.iso+'" aria-label="'+esc(empDateLongue(j.iso)+' · '+lib)+'"'+
-        (j.iso===auj?' aria-current="date"':'')+(j.iso>auj&&!p?' disabled':'')+'>'+j.num+'</button>';
+        (j.iso===auj?' aria-current="date"':'')+(etat==='valide'?'':' disabled')+'>'+j.num+'</button>';
     }).join('');
   $('emp-liste').querySelector('button').style.gridColumnStart=String((jours[0].js+6)%7+1);
   if(S.vueEmp==='questions'){S.qOuvert=true;renderMsgEmp();}
@@ -2071,29 +2102,15 @@ function renderEmp() {
 function consulterJour(jour){
   if(S.moi?.role!=='employe'||chargeSeq!==chargeTerminee||!joursDuMois(S.annee,S.mois).some(j=>j.iso===jour))return;
   const p=ptgMap()[S.moi.id]?.[jour],ok=p?.approuve===true;
-  const zone=$('pointe-contenu'),token=S.token,contexte={jour,consultation:true};
-  pointeDialogue=contexte;
-  $('pointe-titre').textContent=empDateLongue(jour);
+  if(!ok)return;
+  pointeDialogue={jour,consultation:true};
+  $('pointe-titre').textContent=empDateLongue(jour)+' '+S.annee;
+  const abs=[...new Set([p.matin_type,p.apm_type].filter(k=>k&&k!=='travail'))];
+  $('pointe-contenu').innerHTML='<div class="detail-emp"><h3>'+fmtMin(minutesApprouvees(p))+' validées</h3>'+
+    segmentsJour(p).map(([d,f])=>'<p class="emp-plage">'+esc(fmtHM(d)+' – '+fmtHM(f))+'<b>'+fmtMin(f-d)+'</b></p>').join('')+
+    abs.map(k=>'<p>'+esc(TYPES[k])+'</p>').join('')+htmlDecisionHeures(p)+'</div>';
   $('voile-pointe').classList.add('ouvert');
   $('pointe-fermer').focus();
-  const abs=ok?[...new Set([p.matin_type,p.apm_type].filter(k=>k&&k!=='travail'))]:[];
-  zone.innerHTML='<div class="detail-emp">'+(ok?
-    '<h3>'+fmtMin(minutesApprouvees(p))+' validées</h3>'+
-    segmentsJour(p).map(([d,f])=>'<p>'+esc(fmtHM(d)+' – '+fmtHM(f))+'</p>').join('')+
-    abs.map(k=>'<p>'+esc(TYPES[k])+'</p>').join('')+htmlDecisionHeures(p)+
-    (p.remarque?'<p class="note-jour">'+esc(p.remarque)+'</p>':'')+
-    (p.demande_reponse?'<p>'+esc(p.demande_reponse)+'</p>':''):
-    p?'<h3>En vérification</h3><p>Les heures apparaîtront après validation par le bureau. Aucune action requise.</p>':
-    '<h3>'+esc(ferieGE(jour)||'Aucune feuille disponible')+'</h3><p>Aucune saisie à effectuer.</p>')+
-    '<div id="reponses-jour"></div><button class="btn large" data-signaler>Demander une modification</button>'+
-    '<button class="btn sec large" data-question-emp>Poser une question</button></div>';
-  zone.querySelector('[data-signaler]').onclick=()=>ouvrirDemandePointe(jour,true);
-  zone.querySelector('[data-question-emp]').onclick=()=>ouvrirDemandePointe(jour,false);
-  if(p)rpc('pointage_lire',{p_token:token,p_jour:jour}).then(r=>{
-    if(token!==S.token||pointeDialogue!==contexte)return;
-    if(r.ok)$('reponses-jour').innerHTML=reactionsEmploye(r);
-    else if(r.erreur==='session')sessionPerdue();
-  }).catch(()=>{if(pointeDialogue===contexte)$('reponses-jour').textContent='Réponses indisponibles pour le moment.';});
 }
 
 function empDateLongue(iso) {
@@ -4415,27 +4432,6 @@ function htmlCorrectionBureau(c){
 }
 function pointeDetailLog(d) { return [d.evenement?pointeTexteEvents([d.evenement]):'',d.origine?'Avant : '+pointeTexteEvents(d.origine):'',d.proposition?'Demandé : '+pointeTexteEvents(d.proposition):'',d.motif?'Motif : '+d.motif:'',d.reponse?'Réponse : '+d.reponse:''].filter(Boolean).join(' — '); }
 function noterActivite(action,ecran) { if(S.token) rpc('activite_noter',{p_token:S.token,p_action:action,p_ecran:ecran}).catch(()=>{}); }
-function ouvrirDemandePointe(jour,modification=false){
- if(S.moi?.role!=='employe'||jour!==pointeDialogue?.jour)return;
- const token=S.token,contexte={jour,demande:true,occupe:false};pointeDialogue=contexte;
- const objet=modification?'Demande de modification':'Question';
- $('pointe-titre').textContent=objet;
- $('pointe-contenu').innerHTML='<div class="detail-emp"><h3>'+esc(empDateLongue(jour))+'</h3>'+
-   '<label>'+(modification?'Que faut-il corriger ?':'Votre question')+
-   '<textarea data-texte-demande maxlength="1500" rows="4"></textarea></label>'+
-   '<button class="btn large" data-envoyer-demande>Envoyer au bureau</button>'+
-   '<p role="status" data-statut-demande></p></div>';
- $('pointe-contenu').querySelector('[data-envoyer-demande]').onclick=async()=>{
-  if(contexte.occupe)return;const zone=$('pointe-contenu'),texte=zone.querySelector('[data-texte-demande]').value.trim(),statut=zone.querySelector('[data-statut-demande]'),bouton=zone.querySelector('[data-envoyer-demande]');
-  if(!texte){statut.textContent='Écrivez un message avant de l’envoyer.';return;}
-  contexte.occupe=true;bouton.disabled=true;
-  try{const [annee,mois]=jour.split('-').map(Number);const r=await rpc('message_ecrire',{p_token:token,p_annee:annee,p_mois:mois,p_jour:jour,p_texte:objet+' du '+jour.split('-').reverse().join('.')+' — '+texte});
-   if(token!==S.token||pointeDialogue!==contexte)return;if(!r.ok)throw new Error(r.erreur);
-   statut.textContent='La réponse apparaîtra dans « Mes échanges ».';bouton.textContent=objet+' envoyée';zone.querySelector('[data-texte-demande]').disabled=true;S.msgCharges=false;chargerMsgEmp();
-  }catch(e){if(pointeDialogue===contexte){statut.textContent='Envoi non confirmé. Vérifiez dans « Mes échanges » avant de réessayer. '+e.message;bouton.disabled=false;contexte.occupe=false;}}
- };
- $('pointe-contenu').querySelector('[data-texte-demande]').focus();
-}
 async function ouvrirPointe(emp,jour,detail=false) {
  if(S.moi?.role!=='admin')return;
  if(S.moi.role==='admin'&&!detail){ouvrirJour(emp,jour);return;}
@@ -4466,7 +4462,6 @@ function peindreDialoguePointe() {
   contenu.querySelectorAll('[data-pointer-admin]').forEach(b=>b.onclick=()=>envoyerPointeAdmin(b));
   contenu.querySelector('[data-actualiser-admin]').onclick=()=>ouvrirPointe(d.emp,d.jour,true);
  }
- contenu.querySelector('[data-demande-responsable]')?.addEventListener('click',()=>ouvrirDemandePointe(d.jour));
  contenu.querySelector('[data-editer-pointe]')?.addEventListener('click',()=>{contenu.querySelector('[data-editeur-pointe]').hidden=false;peindreEditionPointe();});
  const ajouter=contenu.querySelector('[data-ajouter-pointe]');
  if(ajouter){

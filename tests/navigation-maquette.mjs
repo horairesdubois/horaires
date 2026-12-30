@@ -118,9 +118,11 @@ try {
   assert.equal(await employe.locator('#emp-liste .date-emp').count(), 31, 'La navigation recharge le mois précédent');
   await employe.locator('#emp-next').click();
   await employe.waitForFunction(() => S.mois === 9 && S.pointages.some(p => p.jour === '2026-09-14'));
-  await employe.locator('#emp-liste [data-jour="2026-09-14"]').click();
-  assert.match(await employe.innerText('#pointe-contenu'),/En vérification/);
-  assert.equal(await employe.locator('#pointe-contenu input').count(),0);
+  assert(await employe.locator('#emp-liste [data-jour="2026-09-14"]').isDisabled());
+  await employe.locator('#emp-liste [data-jour="2026-09-07"]').click();
+  assert.match(await employe.innerText('#pointe-contenu'),/8h00 validées/);
+  assert.equal(await employe.locator('.detail-emp button,.detail-emp input').count(),0);
+  await capture(employe,'employe-detail');
   await employe.click('#pointe-fermer');
   await employe.locator('#q-tete').click();
   assert(await employe.locator('#emp-vue-questions').isVisible());

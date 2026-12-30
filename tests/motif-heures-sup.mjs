@@ -111,9 +111,8 @@ async function ouvrir(role) {
     ouvrirJour('E1', '2026-09-02');
   });
   await pg.waitForTimeout(400);
-  assert(await pg.isVisible('#pointe-contenu [data-signaler]'));
+  assert(!await pg.isVisible('#voile-pointe'));
   assert(!await pg.isVisible('#mj-save'));
-  await pg.click('#pointe-fermer');
   await pg.click('#q-tete');
   assert(await pg.isVisible('#emp-msg-texte'));
   await nav.close();

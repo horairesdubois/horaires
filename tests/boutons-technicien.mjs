@@ -41,7 +41,7 @@ await poser();
 await pg.tap('#btn-tout-mois');
 assert(await pg.isVisible('#emp-liste'));
 await pg.tap('#emp-liste [data-jour="2026-09-01"]');
-assert(await pg.isVisible('[data-signaler]'));
+assert(await pg.isVisible('.detail-emp'));assert.equal(await pg.locator('.detail-emp button').count(),0);
 await pg.tap('#pointe-fermer');
 await pg.tap('#q-tete');
 await pg.fill('#emp-msg-texte','Essai');

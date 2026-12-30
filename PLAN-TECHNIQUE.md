@@ -3190,3 +3190,7 @@ Le sélecteur propose le mois souhaité dans l’année affichée et les deux an
 ## 30 décembre 2026 — Confirmation depuis le contrôle
 
 Le bureau peut valider le total affiché sans ouvrir la feuille. La confirmation reprend le nom, la date, la durée et les éventuelles heures supplémentaires. La même fonction admin_decider_heures contrôle la version de la journée. Les demandes en attente et pointages incomplets restent à traiter dans la feuille. Les champs d’absence se déplient à la demande pour laisser les horaires visibles.
+
+## 30 décembre 2026 — Consultation employé
+
+Le total du mois daté et les sous-totaux par semaine portent sur les heures validées du mois sélectionné. Les jours en vérification restent inaccessibles dans la liste et le calendrier. Les détails validés sont en lecture seule. Mes échanges centralise les questions. Aucun changement des accès ou de la base.
