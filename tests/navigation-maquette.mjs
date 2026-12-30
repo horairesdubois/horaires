@@ -11,7 +11,7 @@ const EMPLOYES = ['Alex', 'Camille', 'Charlie'].map((prenom, i) => ({ id: 'E' + 
 const ADMIN = { id: 'A1', prenom: 'Back Office', nom: '', role: 'admin', actif: true, demo: false };
 const COMPTA = { id: 'C1', prenom: 'Fiduciaire', nom: '', role: 'compta', actif: true, demo: false };
 const POINTAGES = EMPLOYES.flatMap((e, i) => ['2026-08-31', '2026-09-01', '2026-09-07', '2026-09-14', '2026-09-15'].map(jour => ({
-  id: e.id + '-' + jour, employe_id: e.id, jour, matin_type: 'travail', matin_debut: '08:00', matin_fin: '12:00',
+  version_decision:'v1', id: e.id + '-' + jour, employe_id: e.id, jour, matin_type: 'travail', matin_debut: '08:00', matin_fin: '12:00',
   apm_type: 'travail', apm_debut: '13:00', apm_fin: i === 1 ? '17:30' : '17:00',
   approuve: jour < '2026-09-14' || i === 2, confirme: jour < '2026-09-15', remarque: '', saisi_par: e.id
 })));
@@ -196,6 +196,8 @@ try {
   }
   await bureau.setViewportSize({width:1440,height:900});
   assert.match(await bureau.innerText('.ctrl-detail'),/supplémentaires/);
+  await bureau.click('[data-confirmer-jour]');
+  assert.equal(await bureau.evaluate(()=>__appels.some(a=>a.nom==='admin_decider_heures')),false);
   await bureau.click('[data-interroger]');
   await bureau.fill('[data-question-jour]','À préciser');
   await bureau.locator('.ctrl-liste button').last().click();
@@ -209,6 +211,12 @@ try {
   await bureau.click('[data-ouvrir-fiche]');
   assert(await bureau.isVisible('#voile-jour.ouvert'));
   await bureau.click('#mj-annuler');
+  await bureau.evaluate(()=>{window.confirm=()=>true;});
+  await bureau.click('[data-confirmer-jour]');
+  assert.deepEqual(await bureau.evaluate(()=>__appels.filter(a=>a.nom==='admin_decider_heures').map(a=>a.args)),[
+    {p_token:'test-admin',p_employe:'E2',p_jour:'2026-09-15',p_minutes_approuvees:510,p_motif:'',p_version:'v1'}]);
+  assert(!await bureau.isVisible('#voile-jour.ouvert'));
+  await bureau.evaluate(()=>{delete window.confirm;});
   await bureau.click('[data-ong="equipe"]');
   const periode = await bureau.locator('#equipe-periode').innerText();
   await bureau.locator('#equipe-prev').click();
